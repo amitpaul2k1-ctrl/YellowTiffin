@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yellow Tiffin — Homemade hits different.</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              DEFAULT: '#FFFDF7',
+              warm: '#FDF8EE',
+              card: '#FFFFFF',
+              border: '#EFE6D5',
+            },
+            turmeric: {
+              DEFAULT: '#F5B800',
+              dark: '#E5A900',
+              light: '#FFF6D6',
+              deep: '#5C4300',
+            },
+            forest: {
+              DEFAULT: '#2E6F40',
+              light: '#EAF4ED',
+              dark: '#21522F',
+            },
+            terracotta: {
+              DEFAULT: '#D95D39',
+              light: '#FCECE7',
+            },
+            charcoal: '#1F2421',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes pulse-ring {
+      0% {
+        transform: scale(0.85);
+        opacity: 0.85;
+      }
+      100% {
+        transform: scale(2.2);
+        opacity: 0;
+      }
+    }
+    .animate-pulse-ring {
+      animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    .screen-fade {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Warm neighbourhood map grid */
+    .delhi-map-bg {
+      background-color: #f6efe0;
+      background-image:
+        linear-gradient(to right, rgba(255, 253, 247, 0.9) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(255, 253, 247, 0.9) 2px, transparent 2px);
+      background-size: 36px 36px;
+    }
+  </style>
+</head>
+<body class="bg-[#EDE5D5] min-h-screen flex items-center justify-center sm:py-5 font-sans text-charcoal antialiased selection:bg-turmeric selection:text-charcoal">
+
+  <!-- Mobile App Viewport Frame -->
+  <div id="app-shell" class="relative w-full max-w-[420px] h-screen sm:h-[850px] bg-cream sm:rounded-[38px] sm:border-[8px] sm:border-charcoal shadow-2xl overflow-hidden flex flex-col">
+
+    <!-- Decorative Mobile Status Bar -->
+    <div class="hidden sm:flex items-center justify-between px-6 pt-2 pb-1 bg-cream-warm text-[11px] font-semibold text-charcoal/80 select-none shrink-0">
+      <span>10:34 AM</span>
+      <div class="w-20 h-4 bg-charcoal rounded-full"></div>
+      <div class="flex items-center gap-1.5">
+        <i class="fa-solid fa-signal text-[10px]"></i>
+        <i class="fa-solid fa-wifi text-[10px]"></i>
+        <i class="fa-solid fa-battery-three-quarters text-[11px]"></i>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: EXPLORE CHEFS (HOME DISCOVERY FEED)                            -->
+    <!-- ===================================================================== -->
+    <div id="screen-explore" class="flex-1 flex flex-col overflow-hidden screen-fade">
+      <!-- Sticky Top Header -->
+      <header class="bg-cream-warm border-b border-cream-border px-4 pt-3 pb-3 z-20 shrink-0">
+        <!-- Delhi Cluster Location Selector + Active Order Pill -->
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <button onclick="toggleLocationModal(true)" class="flex items-start gap-2.5 text-left group flex-1 min-w-0">
+            <div class="mt-0.5 w-8 h-8 rounded-xl bg-turmeric text-charcoal flex items-center justify-center shrink-0 shadow-2xs">
+              <i class="fa-solid fa-location-dot text-sm"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span id="current-cluster-title" class="font-display font-extrabold text-sm text-charcoal truncate">Shalimar Bagh, North Delhi</span>
+                <i class="fa-solid fa-chevron-down text-[10px] text-terracotta transition-transform group-hover:translate-y-0.5"></i>
+              </div>
+              <p id="current-cluster-subtitle" class="text-[11px] text-stone-600 truncate">Block BH • Home chefs within 3–5 km delivering themselves</p>
+            </div>
+          </button>
+
+          <!-- Live Active Order Pill -->
+          <button id="header-live-order-btn" onclick="switchTab('orders')" class="hidden items-center gap-1.5 bg-forest text-white text-[11px] font-bold px-2.5 py-1.5 rounded-full shadow-sm shrink-0">
+            <span class="w-2 h-2 rounded-full bg-turmeric animate-ping"></span>
+            Live Tiffin
+          </button>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"></i>
+          <input
+            id="explore-search-input"
+            type="text"
+            oninput="handleExploreSearch(this.value)"
+            placeholder="Search home chefs, ghar ki thali, rajma chawal, fish curry..."
+            class="w-full bg-white text-xs text-charcoal placeholder-stone-400 pl-9 pr-8 py-2.5 rounded-xl border border-cream-border focus:border-turmeric-dark focus:outline-none shadow-2xs transition"
+          />
+          <button id="explore-search-clear" onclick="clearExploreSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-charcoal">
+            <i class="fa-solid fa-circle-xmark text-xs"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Discovery Feed -->
+      <main class="flex-1 overflow-y-auto px-4 pb-28 space-y-4">
+        <!-- Brand Hero Banner + Mode Toggle ("Today's Fresh Tiffins" vs "Weekly Meal Plans") -->
+        <div class="pt-3">
+          <div class="bg-gradient-to-br from-[#F5B800] via-[#F7C52B] to-[#E5A900] rounded-3xl p-4 text-charcoal shadow-sm border border-turmeric-dark/20 relative overflow-hidden">
+            <div class="relative z-10 max-w-[78%]">
+              <div class="inline-flex items-center gap-1.5 bg-charcoal text-turmeric text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5">
+                <span>🍱</span> Yellow Tiffin • Delhi Pilot
+              </div>
+              <h1 class="font-display text-lg font-extrabold leading-tight text-charcoal">
+                Homemade hits different.
+              </h1>
+              <p class="text-[11px] font-medium text-charcoal/85 mt-1 leading-snug">
+                Fresh, small-batch meals cooked &amp; delivered by verified neighbourhood home chefs.
+              </p>
+            </div>
+            <div class="absolute -right-2 -bottom-2 text-6xl opacity-95 select-none pointer-events-none">🥘</div>
+
+            <!-- Interactive Segmented Toggle: Today's Fresh Tiffins vs Weekly Meal Plans -->
+            <div class="mt-3.5 bg-charcoal/10 p-1 rounded-xl grid grid-cols-2 gap-1 relative z-10">
+              <button
+                id="mode-today-btn"
+                onclick="setOrderMode('today')"
+                class="py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-charcoal text-white shadow-2xs transition"
+              >
+                Today's Fresh Tiffins
+              </button>
+              <button
+                id="mode-weekly-btn"
+                onclick="setOrderMode('weekly')"
+                class="py-1.5 px-2 rounded-lg text-[11px] font-extrabold text-charcoal hover:bg-white/40 transition"
+              >
+                Weekly Meal Plans
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Horizontal Cuisine & Meal Category Chips -->
+        <div>
+          <div id="category-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Trust & Dietary Quick Filter Strip -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <!-- Pure Veg Toggle -->
+          <button
+            id="pill-pure-veg"
+            onclick="toggleQuickFilter('pureVeg')"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-cream-border bg-white text-[11px] font-bold text-charcoal transition shrink-0"
+          >
+            <span class="w-3.5 h-3.5 border border-forest rounded-xs flex items-center justify-center">
+              <span class="w-1.5 h-1.5 rounded-full bg-forest"></span>
+            </span>
+            Pure Veg Kitchens
+          </button>
+
+          <!-- Free Chef Delivery Pill -->
+          <button
+            id="pill-free-delivery"
+            onclick="toggleQuickFilter('freeDelivery')"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-cream-border bg-white text-[11px] font-bold text-charcoal transition shrink-0"
+          >
+            <i class="fa-solid fa-bicycle text-forest text-[11px]"></i>
+            Free Chef Delivery
+          </button>
+
+          <!-- Top Rated 4.6+ Pill -->
+          <button
+            id="pill-top-rated"
+            onclick="toggleQuickFilter('topRated')"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-cream-border bg-white text-[11px] font-bold text-charcoal transition shrink-0"
+          >
+            <i class="fa-solid fa-star text-turmeric-dark text-[11px]"></i>
+            Rated 4.6+
+          </button>
+        </div>
+
+        <!-- Verified Home Chefs Feed -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <div>
+              <h2 id="chefs-feed-heading" class="font-display text-sm font-extrabold text-charcoal">Verified Home Chefs Near You</h2>
+              <p class="text-[11px] text-stone-500">100% FSSAI &amp; home-kitchen screened</p>
+            </div>
+            <span id="chefs-count-badge" class="text-[11px] font-bold bg-cream-warm border border-cream-border text-stone-600 px-2.5 py-0.5 rounded-full">
+              5 chefs
+            </span>
+          </div>
+
+          <div id="chefs-list" class="space-y-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN: CHEF PROFILE & TRANSPARENT MENU VIEW                          -->
+    <!-- ===================================================================== -->
+    <div id="screen-chef-detail" class="hidden flex-1 flex flex-col overflow-hidden bg-cream screen-fade">
+      <!-- Sticky Top Bar -->
+      <header class="bg-cream-warm px-4 py-3 border-b border-cream-border flex items-center justify-between gap-2.5 shrink-0 z-20">
+        <button onclick="closeChefProfile()" class="w-9 h-9 rounded-full bg-white border border-cream-border hover:bg-turmeric-light flex items-center justify-center text-charcoal transition">
+          <i class="fa-solid fa-arrow-left text-xs"></i>
+        </button>
+        <div class="min-w-0 flex-1">
+          <h2 id="detail-nav-kitchen" class="font-display text-sm font-extrabold text-charcoal truncate">Sunita Aunty's Rasoi</h2>
+          <p id="detail-nav-sub" class="text-[11px] text-stone-500 truncate">Shalimar Bagh • Chef-Delivered (1.8 km)</p>
+        </div>
+        <button id="detail-veg-filter-btn" onclick="toggleChefMenuVegFilter()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-cream-border bg-white text-[11px] font-bold text-charcoal transition">
+          <span class="w-3 h-3 border border-forest rounded-xs flex items-center justify-center">
+            <span class="w-1.5 h-1.5 rounded-full bg-forest"></span>
+          </span>
+          Veg Only
+        </button>
+      </header>
+
+      <!-- Scrollable Chef Profile + Transparent Menu -->
+      <div class="flex-1 overflow-y-auto pb-28">
+        <!-- Chef Bio & Trust Verification Card -->
+        <div class="bg-white px-4 pt-4 pb-5 border-b border-cream-border rounded-b-3xl shadow-2xs mb-3">
+          <div class="flex items-start gap-3">
+            <div id="detail-chef-avatar" class="w-14 h-14 rounded-2xl bg-turmeric-light border-2 border-turmeric flex items-center justify-center text-3xl shrink-0">
+              👩‍🍳
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <h1 id="detail-kitchen-name" class="font-display text-lg font-extrabold text-charcoal leading-tight">Sunita Aunty's Rasoi</h1>
+                <span id="detail-chef-rating" class="bg-forest text-white text-xs font-extrabold px-2 py-0.5 rounded-lg flex items-center gap-1 shrink-0">
+                  4.9 <i class="fa-solid fa-star text-[9px]"></i>
+                </span>
+              </div>
+              <p id="detail-chef-person" class="text-xs font-semibold text-terracotta mt-0.5">Cooked by Sunita Verma • 18 yrs home cooking</p>
+              <p id="detail-chef-cuisines" class="text-[11px] text-stone-500 mt-0.5">North Indian, Ghar Ki Thali, Homestyle Punjabi</p>
+            </div>
+          </div>
+
+          <!-- Authentic Story / Bio -->
+          <p id="detail-chef-bio" class="text-xs text-stone-600 bg-cream-warm border border-cream-border rounded-2xl p-3 mt-3 leading-relaxed">
+            "Cooking authentic Punjabi &amp; Delhi home meals for 18 years using cold-pressed mustard oil, freshly ground spices, and zero artificial colors."
+          </p>
+
+          <!-- Pitch Deck Verification Badges -->
+          <div class="flex flex-wrap gap-1.5 mt-3">
+            <span class="inline-flex items-center gap-1 bg-forest-light text-forest text-[10px] font-extrabold px-2.5 py-1 rounded-lg">
+              <i class="fa-solid fa-shield-check"></i> FSSAI Verified
+            </span>
+            <span class="inline-flex items-center gap-1 bg-forest-light text-forest text-[10px] font-extrabold px-2.5 py-1 rounded-lg">
+              <i class="fa-solid fa-house-circle-check"></i> Kitchen Inspected
+            </span>
+            <span id="detail-delivery-badge" class="inline-flex items-center gap-1 bg-turmeric-light text-turmeric-deep text-[10px] font-extrabold px-2.5 py-1 rounded-lg">
+              <i class="fa-solid fa-bicycle"></i> Chef-Delivered (1.8 km)
+            </span>
+          </div>
+
+          <!-- Delivery Slot & Fee Info Strip -->
+          <div class="mt-3 pt-3 border-t border-dashed border-cream-border grid grid-cols-2 gap-2 text-[11px]">
+            <div class="bg-cream rounded-xl p-2 border border-cream-border">
+              <span class="text-stone-400 block text-[10px] font-semibold uppercase">Next Delivery Slot</span>
+              <span id="detail-next-slot" class="font-bold text-charcoal">Lunch: 12:30 – 1:30 PM</span>
+            </div>
+            <div class="bg-cream rounded-xl p-2 border border-cream-border">
+              <span class="text-stone-400 block text-[10px] font-semibold uppercase">Chef Delivery Fee</span>
+              <span id="detail-delivery-fee" class="font-bold text-forest">FREE within 2 km</span>
+            </div>
+          </div>
+
+          <!-- Single Meal vs 5-Day Trial Tiffin Toggle -->
+          <div class="mt-3 bg-cream-warm p-1 rounded-xl border border-cream-border grid grid-cols-2 gap-1">
+            <button
+              id="plan-single-btn"
+              onclick="setChefPlanType('single')"
+              class="py-2 px-2 rounded-lg text-xs font-extrabold bg-turmeric text-charcoal shadow-2xs transition"
+            >
+              Single Fresh Tiffin
+            </button>
+            <button
+              id="plan-trial-btn"
+              onclick="setChefPlanType('trial5')"
+              class="py-2 px-2 rounded-lg text-xs font-extrabold text-stone-600 hover:text-charcoal transition flex items-center justify-center gap-1"
+            >
+              5-Day Trial Pack <span class="bg-forest text-white text-[9px] px-1.5 py-0.2 rounded">SAVE 10%</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Transparent Menu Items List (Portion, Ingredients, Allergens, Prep Time) -->
+        <div class="px-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-sm font-extrabold text-charcoal">Today's Kitchen Menu</h3>
+            <span class="text-[11px] text-stone-500">Freshly cooked to order</span>
+          </div>
+
+          <div id="detail-menu-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Hygiene, FSSAI License & Allergen Disclosure Footer -->
+        <div class="px-4 mt-5">
+          <div class="bg-cream-warm border border-cream-border rounded-2xl p-3.5 text-[11px] text-stone-600 space-y-1.5">
+            <div class="flex items-center gap-2 font-bold text-charcoal">
+              <span class="border border-forest text-forest px-1.5 py-0.5 rounded text-[10px] font-extrabold">FSSAI</span>
+              <span id="detail-fssai-number">Reg. No. 23325004001892 (Verified)</span>
+            </div>
+            <p class="leading-relaxed">
+              <strong>Hygiene &amp; Allergen Disclosure:</strong> All meals are prepared in a verified home kitchen. Common allergens (dairy, gluten, nuts, mustard) are tagged on every dish. Please mention allergies in checkout notes.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: SUBSCRIPTIONS (WEEKLY TIFFIN PLANS)                            -->
+    <!-- ===================================================================== -->
+    <div id="screen-subscriptions" class="hidden flex-1 flex flex-col overflow-hidden bg-cream screen-fade">
+      <header class="bg-cream-warm px-4 py-3.5 border-b border-cream-border shrink-0">
+        <h1 class="font-display text-base font-extrabold text-charcoal">Weekly &amp; Monthly Tiffin Plans</h1>
+        <p class="text-[11px] text-stone-500">Zero daily decision fatigue • Pause or skip any meal with 1 tap</p>
+      </header>
+
+      <div class="flex-1 overflow-y-auto px-4 py-4 space-y-4 pb-24">
+        <!-- Value Prop Banner -->
+        <div class="bg-forest text-white rounded-3xl p-4 shadow-sm relative overflow-hidden">
+          <div class="relative z-10 max-w-[78%]">
+            <span class="inline-block bg-turmeric text-charcoal text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md mb-1">Everyday Reliability</span>
+            <h2 class="font-display text-base font-extrabold leading-snug">Subscribe to your favourite neighbourhood home chef</h2>
+            <p class="text-[11px] text-emerald-100 mt-1">Home-style rotis, dal &amp; sabzi delivered warm on your chosen lunch or dinner slot.</p>
+          </div>
+          <div class="absolute right-2 bottom-1 text-5xl select-none">🥡</div>
+        </div>
+
+        <!-- Subscription Plan Cards -->
+        <div id="subscription-plans-list" class="space-y-3.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: MY ORDERS (LIVE OTP TRACKING + PAST ORDERS)                    -->
+    <!-- ===================================================================== -->
+    <div id="screen-orders" class="hidden flex-1 flex flex-col overflow-hidden bg-cream screen-fade">
+      <header class="bg-cream-warm px-4 py-3.5 border-b border-cream-border flex items-center justify-between shrink-0">
+        <div>
+          <h1 class="font-display text-base font-extrabold text-charcoal">My Tiffin Orders</h1>
+          <p class="text-[11px] text-stone-500">Live chef preparation &amp; doorstep OTP handover</p>
+        </div>
+        <button
+          id="simulate-stage-btn"
+          onclick="advanceLiveOrderStage()"
+          class="hidden bg-charcoal hover:bg-stone-800 active:scale-95 text-turmeric text-[11px] font-extrabold px-3 py-1.5 rounded-xl shadow-xs transition items-center gap-1.5"
+        >
+          <i class="fa-solid fa-forward-step"></i> Simulate Next Stage
+        </button>
+      </header>
+
+      <div class="flex-1 overflow-y-auto pb-24">
+        <!-- Active Order Live Tracking Section -->
+        <div id="live-order-container" class="hidden">
+          <!-- Interactive Neighbourhood Chef-Delivery Map -->
+          <div class="relative w-full h-56 delhi-map-bg border-b border-cream-border overflow-hidden">
+            <svg viewBox="0 0 400 225" class="w-full h-full">
+              <!-- Delhi Neighbourhood Park & Block Landmarks -->
+              <rect x="22" y="20" width="80" height="48" rx="10" fill="#d9eadc" />
+              <text x="62" y="47" font-size="8.5" fill="#2E6F40" text-anchor="middle" font-weight="700">District Park</text>
+
+              <rect x="285" y="142" width="92" height="54" rx="10" fill="#d9eadc" />
+              <text x="331" y="172" font-size="8.5" fill="#2E6F40" text-anchor="middle" font-weight="700">Community Green</text>
+
+              <!-- Neighbourhood Lanes -->
+              <path d="M 0 105 L 400 105" stroke="#FFFDF7" stroke-width="10" />
+              <path d="M 145 0 L 145 225" stroke="#FFFDF7" stroke-width="10" />
+              <path d="M 260 0 L 260 225" stroke="#FFFDF7" stroke-width="8" />
+
+              <!-- Route Track -->
+              <path
+                d="M 65 175 C 125 175, 140 72, 210 72 C 275 72, 275 118, 335 55"
+                fill="none"
+                stroke="#d6cbb5"
+                stroke-width="6"
+                stroke-linecap="round"
+              />
+              <path
+                d="M 65 175 C 125 175, 140 72, 210 72 C 275 72, 275 118, 335 55"
+                fill="none"
+                stroke="#D95D39"
+                stroke-width="4.5"
+                stroke-linecap="round"
+                stroke-dasharray="7 5"
+              />
+
+              <!-- Chef's Home Kitchen Pin (65, 175) -->
+              <g transform="translate(65, 175)">
+                <circle r="15" fill="#F5B800" opacity="0.28" />
+                <circle r="11" fill="#F5B800" stroke="#1F2421" stroke-width="2" />
+                <text y="3.5" font-size="10" text-anchor="middle">👩‍🍳</text>
+                <rect x="-42" y="14" width="84" height="15" rx="5" fill="#1F2421" />
+                <text y="24" font-size="8" font-weight="bold" fill="#FFFDF7" text-anchor="middle">Chef's Kitchen</text>
+              </g>
+
+              <!-- Customer Delhi Home Pin (335, 55) -->
+              <g transform="translate(335, 55)">
+                <circle r="15" fill="#2E6F40" opacity="0.25" />
+                <circle r="11" fill="#2E6F40" stroke="#FFFDF7" stroke-width="2" />
+                <text y="3.5" font-size="10" text-anchor="middle">🏠</text>
+                <rect x="-32" y="-29" width="64" height="15" rx="5" fill="#2E6F40" />
+                <text y="-19" font-size="8" font-weight="bold" fill="#FFFDF7" text-anchor="middle">Your Home</text>
+              </g>
+
+              <!-- Animated Chef / Family Rider Marker -->
+              <g id="chef-rider-marker" transform="translate(65, 175)">
+                <circle r="18" fill="#D95D39" opacity="0.25" class="animate-pulse-ring" />
+                <circle r="14" fill="#FFFDF7" stroke="#D95D39" stroke-width="2.5" />
+                <text y="5" font-size="14" text-anchor="middle">🛵</text>
+              </g>
+            </svg>
+
+            <!-- Live Stage Overlay Banner -->
+            <div class="absolute bottom-2.5 left-3 right-3 bg-white/95 backdrop-blur-xs rounded-2xl px-3.5 py-2.5 shadow-sm border border-cream-border flex items-center justify-between">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div id="live-stage-icon" class="w-9 h-9 rounded-xl bg-turmeric-light text-charcoal flex items-center justify-center text-sm shrink-0">
+                  <i class="fa-solid fa-basket-shopping"></i>
+                </div>
+                <div class="min-w-0">
+                  <p id="live-stage-title" class="text-xs font-extrabold text-charcoal truncate">Chef Accepted &amp; Sourcing Fresh Ingredients</p>
+                  <p id="live-stage-sub" class="text-[11px] text-stone-500 truncate">Prepping fresh vegetables &amp; dough in home kitchen</p>
+                </div>
+              </div>
+              <span id="live-stage-eta" class="text-[11px] font-extrabold bg-forest-light text-forest px-2 py-1 rounded-lg shrink-0 ml-2">
+                1:15 PM
+              </span>
+            </div>
+          </div>
+
+          <div class="px-4 pt-4 space-y-3.5">
+            <!-- Prominent 4-Digit Delivery OTP Verification Card -->
+            <div class="bg-turmeric-light border-2 border-turmeric rounded-2xl p-3.5 flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-turmeric-deep block">Doorstep Handover Security</span>
+                <p class="text-xs font-bold text-charcoal mt-0.5">Share 4-Digit Delivery OTP with Chef</p>
+                <p class="text-[11px] text-stone-600">Confirms safe, tamper-free tiffin handover</p>
+              </div>
+              <div id="live-order-otp" class="bg-charcoal text-turmeric font-display text-xl font-extrabold tracking-[0.22em] px-3.5 py-2 rounded-xl shadow-xs select-all">
+                4829
+              </div>
+            </div>
+
+            <!-- 4-Stage Chef Fulfillment Stepper -->
+            <div class="bg-white rounded-2xl p-4 border border-cream-border">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-stone-400">Chef Fulfillment Progress</h3>
+                <span id="live-order-id-label" class="text-[11px] font-bold text-terracotta">#YT-4092</span>
+              </div>
+              <div id="live-stages-stepper" class="space-y-3.5">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Chef Direct Contact Card -->
+            <div class="bg-white rounded-2xl p-3.5 border border-cream-border flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div id="live-chef-emoji" class="w-11 h-11 rounded-2xl bg-cream-warm border border-cream-border flex items-center justify-center text-2xl">
+                  👩‍🍳
+                </div>
+                <div>
+                  <h4 id="live-chef-name" class="text-xs font-extrabold text-charcoal">Sunita Aunty's Rasoi</h4>
+                  <p class="text-[11px] text-stone-500">Chef-managed delivery • No third-party pooling</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="showToast('Calling Chef directly...')" class="w-9 h-9 rounded-full bg-forest-light text-forest hover:bg-forest hover:text-white flex items-center justify-center transition">
+                  <i class="fa-solid fa-phone text-xs"></i>
+                </button>
+                <button onclick="showToast('Message sent to chef: Please send extra mint chutney!')" class="w-9 h-9 rounded-full bg-turmeric-light text-charcoal hover:bg-turmeric flex items-center justify-center transition">
+                  <i class="fa-solid fa-comment-dots text-xs"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Delivered Rating Prompt (Appears on Stage 4) -->
+            <div id="delivered-rating-card" class="hidden bg-forest text-white rounded-2xl p-4 text-center space-y-2.5 shadow-sm">
+              <div class="text-3xl">🍱✨</div>
+              <h3 class="font-display text-base font-extrabold">Tiffin Delivered via OTP!</h3>
+              <p class="text-xs text-emerald-100">How was the homestyle taste, portion size &amp; warmth?</p>
+              <div class="flex justify-center gap-2 py-1" id="star-rating-buttons">
+                <button onclick="rateChefOrder(1)" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-turmeric hover:text-charcoal font-bold text-sm transition">1★</button>
+                <button onclick="rateChefOrder(2)" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-turmeric hover:text-charcoal font-bold text-sm transition">2★</button>
+                <button onclick="rateChefOrder(3)" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-turmeric hover:text-charcoal font-bold text-sm transition">3★</button>
+                <button onclick="rateChefOrder(4)" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-turmeric hover:text-charcoal font-bold text-sm transition">4★</button>
+                <button onclick="rateChefOrder(5)" class="w-9 h-9 rounded-xl bg-turmeric text-charcoal font-extrabold text-sm shadow-xs transition">5★</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Past Orders & Quick Reorder Section -->
+        <div class="px-4 pt-4 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-stone-400">Past Tiffin Orders</h3>
+          <div id="past-orders-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: PROFILE (DELHI ADDRESSES, ALLERGENS, BECOME A HOME CHEF)       -->
+    <!-- ===================================================================== -->
+    <div id="screen-profile" class="hidden flex-1 flex flex-col overflow-hidden bg-cream screen-fade">
+      <header class="bg-cream-warm px-4 py-3.5 border-b border-cream-border shrink-0">
+        <h1 class="font-display text-base font-extrabold text-charcoal">My Profile &amp; Preferences</h1>
+        <p class="text-[11px] text-stone-500">Manage Delhi delivery addresses &amp; dietary alerts</p>
+      </header>
+
+      <div class="flex-1 overflow-y-auto px-4 py-4 space-y-4 pb-24">
+        <!-- Customer Profile Card -->
+        <div class="bg-white rounded-2xl p-4 border border-cream-border flex items-center gap-3.5">
+          <div class="w-14 h-14 rounded-2xl bg-charcoal text-turmeric font-display font-extrabold text-lg flex items-center justify-center shrink-0">
+            RK
+          </div>
+          <div class="flex-1 min-w-0">
+            <h2 class="font-display text-base font-extrabold text-charcoal">Rohan Kapoor</h2>
+            <p class="text-xs text-stone-500">+91 98112-45890 • Shalimar Bagh, Delhi</p>
+            <span class="inline-block mt-1 bg-forest-light text-forest text-[10px] font-extrabold px-2 py-0.5 rounded-md">
+              12 Homemade Tiffins Ordered
+            </span>
+          </div>
+        </div>
+
+        <!-- Saved Delhi Addresses -->
+        <div class="bg-white rounded-2xl p-4 border border-cream-border space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-stone-400">Saved Delhi Addresses</h3>
+            <button onclick="toggleLocationModal(true)" class="text-xs font-bold text-terracotta hover:underline">Switch Active</button>
+          </div>
+          <div class="p-3 rounded-xl bg-cream-warm border border-turmeric flex items-start gap-2.5">
+            <i class="fa-solid fa-house text-forest mt-0.5 text-xs"></i>
+            <div>
+              <p class="text-xs font-extrabold text-charcoal">Home • Shalimar Bagh, North Delhi</p>
+              <p class="text-[11px] text-stone-500">House 114, Block BH, Poorvi Shalimar Bagh, Delhi 110088</p>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-cream border border-cream-border flex items-start gap-2.5">
+            <i class="fa-solid fa-briefcase text-stone-500 mt-0.5 text-xs"></i>
+            <div>
+              <p class="text-xs font-extrabold text-charcoal">Work • Netaji Subhash Place (NSP)</p>
+              <p class="text-[11px] text-stone-500">Pearls Best Heights II, Pitampura / Rohini Cluster, Delhi</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dietary & Allergen Preferences -->
+        <div class="bg-white rounded-2xl p-4 border border-cream-border space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-stone-400">Dietary &amp; Allergen Preferences</h3>
+          <p class="text-[11px] text-stone-500">Highlighted automatically when browsing home chef menus:</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="toggleAllergenPref(this)" class="allergen-chip px-3 py-1.5 rounded-xl text-xs font-bold border border-forest bg-forest-light text-forest transition">
+              ✓ Less Oil / Homestyle
+            </button>
+            <button onclick="toggleAllergenPref(this)" class="allergen-chip px-3 py-1.5 rounded-xl text-xs font-bold border border-cream-border bg-cream text-stone-600 transition">
+              Nut-Free Only
+            </button>
+            <button onclick="toggleAllergenPref(this)" class="allergen-chip px-3 py-1.5 rounded-xl text-xs font-bold border border-cream-border bg-cream text-stone-600 transition">
+              No Onion / Garlic (Jain)
+            </button>
+            <button onclick="toggleAllergenPref(this)" class="allergen-chip px-3 py-1.5 rounded-xl text-xs font-bold border border-cream-border bg-cream text-stone-600 transition">
+              Mild Spice
+            </button>
+          </div>
+        </div>
+
+        <!-- Become a Home Chef Supply Onboarding Card (From Pitch Deck Page 6) -->
+        <div class="bg-gradient-to-br from-charcoal to-stone-800 text-white rounded-3xl p-4 space-y-2.5 shadow-md">
+          <div class="flex items-center justify-between">
+            <span class="bg-turmeric text-charcoal text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full">
+              Supply Partner Portal
+            </span>
+            <span class="text-2xl">👩‍🍳</span>
+          </div>
+          <h3 class="font-display text-base font-extrabold">Love cooking? Become a Yellow Tiffin Home Chef</h3>
+          <p class="text-xs text-stone-300 leading-relaxed">
+            Turn your home kitchen into a neighbourhood brand. Set your own menu, daily tiffin count, 3–5 km delivery radius &amp; meal slots.
+          </p>
+          <button onclick="showToast('Chef Onboarding Application sent! Our Delhi team helps with FSSAI & kitchen check.')" class="w-full bg-turmeric hover:bg-turmeric-dark text-charcoal font-extrabold text-xs py-3 rounded-xl transition">
+            Apply as a Delhi Home Chef →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FLOATING CART BAR (Shows above Bottom Nav when Tiffin has items)      -->
+    <!-- ===================================================================== -->
+    <div id="floating-tiffin-bar" class="hidden absolute bottom-[68px] left-3.5 right-3.5 z-30">
+      <button onclick="openCartDrawer()" class="w-full bg-forest hover:bg-forest-dark active:scale-[0.99] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between transition">
+        <div class="flex items-center gap-2.5">
+          <span id="floating-tiffin-count" class="bg-turmeric text-charcoal text-xs font-extrabold px-2.5 py-1 rounded-lg">1 TIFFIN</span>
+          <div class="text-left">
+            <span id="floating-tiffin-total" class="text-sm font-extrabold block leading-none">₹160</span>
+            <span id="floating-tiffin-chef" class="text-[10px] text-emerald-100 truncate block max-w-[160px]">Sunita Aunty's Rasoi</span>
+          </div>
+        </div>
+        <span class="font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5 bg-white/15 px-3 py-1.5 rounded-xl">
+          Checkout <i class="fa-solid fa-arrow-right text-[11px]"></i>
+        </span>
+      </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- BOTTOM NAVIGATION BAR (4 TABS)                                        -->
+    <!-- ===================================================================== -->
+    <nav class="bg-white border-t border-cream-border px-2 py-2 grid grid-cols-4 shrink-0 z-20">
+      <button onclick="switchTab('explore')" id="nav-explore" class="flex flex-col items-center gap-1 py-1 text-charcoal font-extrabold transition">
+        <i class="fa-solid fa-utensils text-base text-turmeric-dark"></i>
+        <span class="text-[10px]">Explore Chefs</span>
+      </button>
+      <button onclick="switchTab('subscriptions')" id="nav-subscriptions" class="flex flex-col items-center gap-1 py-1 text-stone-400 hover:text-charcoal font-semibold transition">
+        <i class="fa-solid fa-calendar-check text-base"></i>
+        <span class="text-[10px]">Subscriptions</span>
+      </button>
+      <button onclick="switchTab('orders')" id="nav-orders" class="relative flex flex-col items-center gap-1 py-1 text-stone-400 hover:text-charcoal font-semibold transition">
+        <span id="nav-orders-dot" class="hidden absolute top-1 right-6 w-2 h-2 rounded-full bg-terracotta"></span>
+        <i class="fa-solid fa-box-open text-base"></i>
+        <span class="text-[10px]">My Orders</span>
+      </button>
+      <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center gap-1 py-1 text-stone-400 hover:text-charcoal font-semibold transition">
+        <i class="fa-solid fa-user text-base"></i>
+        <span class="text-[10px]">Profile</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- CART, DELIVERY SLOT & CHECKOUT DRAWER (SLIDE-UP MODAL)                -->
+    <!-- ===================================================================== -->
+    <div id="cart-drawer-modal" class="hidden absolute inset-0 bg-charcoal/60 backdrop-blur-2xs z-40 flex flex-col justify-end">
+      <div class="bg-cream w-full max-h-[90%] rounded-t-3xl flex flex-col overflow-hidden shadow-2xl screen-fade">
+        <!-- Drawer Header -->
+        <div class="bg-cream-warm px-4 py-3.5 border-b border-cream-border flex items-center justify-between shrink-0">
+          <div>
+            <h2 class="font-display text-base font-extrabold text-charcoal">Your Tiffin Box</h2>
+            <p id="cart-drawer-chef-sub" class="text-[11px] text-stone-500">Prepared &amp; delivered by Sunita Aunty's Rasoi</p>
+          </div>
+          <button onclick="closeCartDrawer()" class="w-8 h-8 rounded-full bg-white border border-cream-border flex items-center justify-center text-stone-500 hover:text-charcoal">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+
+        <!-- Scrollable Checkout Body -->
+        <div class="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+          <!-- Selected Tiffin Items -->
+          <div class="bg-white rounded-2xl p-3.5 border border-cream-border space-y-3">
+            <div class="flex items-center justify-between border-b border-cream-border pb-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-stone-400">Selected Meals</span>
+              <button onclick="closeCartDrawer()" class="text-xs font-bold text-terracotta hover:underline">+ Add more</button>
+            </div>
+            <div id="cart-drawer-items" class="space-y-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Chef Delivery Slot Selector -->
+          <div class="bg-white rounded-2xl p-3.5 border border-cream-border space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-charcoal flex items-center gap-1.5">
+                <i class="fa-solid fa-clock text-terracotta"></i> Choose Chef Delivery Slot
+              </h3>
+              <span class="text-[10px] font-bold text-forest bg-forest-light px-2 py-0.5 rounded">Warm Handover</span>
+            </div>
+            <div id="delivery-slot-options" class="grid grid-cols-1 gap-2">
+              <label class="slot-option flex items-center justify-between p-2.5 rounded-xl border border-turmeric bg-turmeric-light/50 cursor-pointer">
+                <div class="flex items-center gap-2.5">
+                  <input type="radio" name="deliverySlot" value="Today Lunch • 1:00 PM – 1:30 PM" checked onchange="selectDeliverySlot(this)" class="accent-forest w-4 h-4" />
+                  <div>
+                    <p class="text-xs font-extrabold text-charcoal">Today Lunch • 1:00 PM – 1:30 PM</p>
+                    <p class="text-[10px] text-stone-500">Fresh batch off the tawa at 12:45 PM</p>
+                  </div>
+                </div>
+                <span class="text-[10px] font-bold text-forest">Available</span>
+              </label>
+
+              <label class="slot-option flex items-center justify-between p-2.5 rounded-xl border border-cream-border cursor-pointer">
+                <div class="flex items-center gap-2.5">
+                  <input type="radio" name="deliverySlot" value="Today Dinner • 8:00 PM – 8:30 PM" onchange="selectDeliverySlot(this)" class="accent-forest w-4 h-4" />
+                  <div>
+                    <p class="text-xs font-extrabold text-charcoal">Today Dinner • 8:00 PM – 8:30 PM</p>
+                    <p class="text-[10px] text-stone-500">Evening batch cooked fresh at 7:30 PM</p>
+                  </div>
+                </div>
+                <span class="text-[10px] font-bold text-stone-500">Pre-book</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Promo Code Section (GHARKAKHANA & FREEDEL) -->
+          <div class="bg-white rounded-2xl p-3.5 border border-cream-border space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-charcoal flex items-center gap-1.5">
+              <i class="fa-solid fa-tag text-turmeric-dark"></i> Apply Promo Code
+            </h3>
+            <div class="flex gap-2">
+              <input
+                id="promo-code-input"
+                type="text"
+                placeholder="Enter GHARKAKHANA or FREEDEL"
+                class="flex-1 bg-cream border border-cream-border rounded-xl px-3 py-2 text-xs font-bold uppercase focus:border-turmeric-dark focus:outline-none"
+              />
+              <button onclick="applyPromoFromInput()" class="bg-charcoal text-turmeric text-xs font-extrabold px-4 py-2 rounded-xl hover:bg-stone-800 transition">
+                APPLY
+              </button>
+            </div>
+
+            <!-- Active Promo Feedback -->
+            <div id="applied-promo-box" class="hidden bg-forest-light border border-forest/30 rounded-xl px-3 py-2 flex items-center justify-between">
+              <div class="text-xs">
+                <span id="applied-promo-title" class="font-extrabold text-forest block">GHARKAKHANA Applied!</span>
+                <span id="applied-promo-sub" class="text-[11px] text-forest/80">You saved ₹50 on your homemade tiffin</span>
+              </div>
+              <button onclick="removePromoCode()" class="text-xs font-bold text-terracotta hover:underline">Remove</button>
+            </div>
+
+            <!-- One-tap Promo Pills -->
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="applyPromo('GHARKAKHANA')" class="text-[11px] font-bold bg-turmeric-light text-turmeric-deep border border-turmeric/40 px-2.5 py-1 rounded-lg hover:bg-turmeric transition">
+                GHARKAKHANA (₹50 OFF)
+              </button>
+              <button onclick="applyPromo('FREEDEL')" class="text-[11px] font-bold bg-forest-light text-forest border border-forest/20 px-2.5 py-1 rounded-lg hover:bg-forest hover:text-white transition">
+                FREEDEL (Free Chef Delivery)
+              </button>
+            </div>
+          </div>
+
+          <!-- Transparent Itemized Bill -->
+          <div class="bg-white rounded-2xl p-3.5 border border-cream-border space-y-2 text-xs">
+            <h3 class="font-extrabold uppercase tracking-wider text-charcoal mb-1">Transparent Bill Details</h3>
+            <div class="flex justify-between text-stone-600">
+              <span>Meal Total</span>
+              <span id="bill-meal-total" class="font-bold text-charcoal">₹0</span>
+            </div>
+            <div class="flex justify-between text-stone-600">
+              <span>Chef Delivery Fee <span id="bill-chef-radius" class="text-[10px] text-stone-400">(1.8 km)</span></span>
+              <span id="bill-chef-delivery" class="font-bold text-charcoal">₹20</span>
+            </div>
+            <div class="flex justify-between text-stone-600">
+              <span>Eco-Tiffin Packaging &amp; Platform Fee</span>
+              <span id="bill-packaging-fee" class="font-bold text-charcoal">₹10</span>
+            </div>
+            <div id="bill-promo-row" class="hidden flex justify-between text-forest font-bold">
+              <span id="bill-promo-label">Promo Discount</span>
+              <span id="bill-promo-value">-₹50</span>
+            </div>
+            <div class="border-t border-dashed border-cream-border pt-2 flex justify-between text-sm font-extrabold text-charcoal">
+              <span>Grand Total</span>
+              <span id="bill-grand-total">₹0</span>
+            </div>
+          </div>
+
+          <!-- Payment Method Selector -->
+          <div class="bg-white rounded-2xl p-3.5 border border-cream-border space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-charcoal">Payment Method</h3>
+            <div class="grid grid-cols-3 gap-2">
+              <label class="pay-method-card flex flex-col items-center gap-1 p-2.5 rounded-xl border border-turmeric bg-turmeric-light/50 cursor-pointer text-center">
+                <input type="radio" name="payMethod" value="UPI" checked onchange="selectPayMethod(this)" class="hidden" />
+                <span class="text-xs font-extrabold text-charcoal">UPI</span>
+                <span class="text-[10px] text-stone-500">GPay / Paytm</span>
+              </label>
+              <label class="pay-method-card flex flex-col items-center gap-1 p-2.5 rounded-xl border border-cream-border cursor-pointer text-center">
+                <input type="radio" name="payMethod" value="Card" onchange="selectPayMethod(this)" class="hidden" />
+                <span class="text-xs font-extrabold text-charcoal">Card</span>
+                <span class="text-[10px] text-stone-500">Credit / Debit</span>
+              </label>
+              <label class="pay-method-card flex flex-col items-center gap-1 p-2.5 rounded-xl border border-cream-border cursor-pointer text-center">
+                <input type="radio" name="payMethod" value="Pay on Delivery" onchange="selectPayMethod(this)" class="hidden" />
+                <span class="text-xs font-extrabold text-charcoal">POD</span>
+                <span class="text-[10px] text-stone-500">Pay at Door</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Place Tiffin Order Footer -->
+        <div class="bg-white border-t border-cream-border px-4 py-3 shrink-0">
+          <button onclick="confirmAndPlaceOrder()" class="w-full bg-turmeric hover:bg-turmeric-dark active:scale-[0.99] text-charcoal font-display font-extrabold text-sm py-3.5 px-5 rounded-2xl shadow-md flex items-center justify-between transition">
+            <div class="text-left">
+              <span id="place-order-total-label" class="block text-base leading-none">₹0</span>
+              <span class="text-[10px] font-semibold text-charcoal/75">Includes 4-digit OTP protection</span>
+            </div>
+            <span class="flex items-center gap-2">
+              Confirm Tiffin Order <i class="fa-solid fa-arrow-right"></i>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- DELHI NEIGHBOURHOOD CLUSTER SELECTOR MODAL                            -->
+    <!-- ===================================================================== -->
+    <div id="location-modal" class="hidden absolute inset-0 bg-charcoal/60 backdrop-blur-2xs z-50 flex items-end">
+      <div class="bg-cream w-full rounded-t-3xl p-5 space-y-4 screen-fade">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-display text-base font-extrabold text-charcoal">Delhi Launch Clusters</h3>
+            <p class="text-[11px] text-stone-500">Select your neighbourhood to see home chefs within 3–5 km</p>
+          </div>
+          <button onclick="toggleLocationModal(false)" class="w-8 h-8 rounded-full bg-white border border-cream-border flex items-center justify-center text-stone-500">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+
+        <div id="delhi-clusters-list" class="space-y-2">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SINGLE-CHEF CART CONFLICT MODAL                                       -->
+    <!-- ===================================================================== -->
+    <div id="chef-conflict-modal" class="hidden absolute inset-0 bg-charcoal/60 backdrop-blur-2xs z-50 flex items-center justify-center p-5">
+      <div class="bg-white w-full rounded-3xl p-5 shadow-2xl space-y-3 border border-cream-border screen-fade">
+        <div class="w-11 h-11 rounded-2xl bg-turmeric-light text-turmeric-deep flex items-center justify-center text-xl">
+          🍱
+        </div>
+        <h3 class="font-display text-base font-extrabold text-charcoal">Start a fresh tiffin box?</h3>
+        <p id="chef-conflict-desc" class="text-xs text-stone-600 leading-relaxed">
+          Your tiffin box already has meals from another home chef. Clear it and add dishes from this chef instead?
+        </p>
+        <div class="grid grid-cols-2 gap-2.5 pt-2">
+          <button onclick="closeChefConflictModal()" class="py-2.5 rounded-xl border border-cream-border text-xs font-bold text-stone-700 hover:bg-cream">
+            Keep Existing
+          </button>
+          <button onclick="confirmSwitchChefCart()" class="py-2.5 rounded-xl bg-turmeric text-charcoal text-xs font-extrabold hover:bg-turmeric-dark">
+            Yes, Switch Chef
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- NON-BLOCKING TOAST NOTIFICATION                                       -->
+    <!-- ===================================================================== -->
+    <div id="toast-container" class="pointer-events-none opacity-0 transition-opacity duration-200 absolute top-14 left-4 right-4 z-50 flex justify-center">
+      <div id="toast-text" class="bg-charcoal text-turmeric text-xs font-bold px-4 py-2.5 rounded-full shadow-lg text-center border border-turmeric/30">
+        Notification
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC & DELHI HOME-CHEF DATA                     -->
+  <!-- ======================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. DELHI LAUNCH CLUSTERS, CATEGORIES & VERIFIED HOME CHEFS DATA
+    // -------------------------------------------------------------------------
+    const DELHI_CLUSTERS = [
+      {
+        id: 'shalimar-bagh',
+        name: 'Shalimar Bagh, North Delhi',
+        detail: 'Block BH • Home chefs within 3–5 km delivering themselves',
+        tag: 'Active Pilot Cluster',
+      },
+      {
+        id: 'gk2',
+        name: 'Greater Kailash II, South Delhi',
+        detail: 'M-Block & Savitri Cinema • 18 verified home kitchens nearby',
+        tag: 'High Demand',
+      },
+      {
+        id: 'hauz-khas',
+        name: 'Hauz Khas, South Delhi',
+        detail: 'Block C & SDA • Everyday tiffins & high-protein bowls',
+        tag: 'Active Cluster',
+      },
+      {
+        id: 'rohini-9',
+        name: 'Rohini Sector 9, North West Delhi',
+        detail: 'DC Chowk & Prashant Vihar • Homestyle North Indian & Jain meals',
+        tag: 'Active Cluster',
+      },
+      {
+        id: 'lajpat-nagar',
+        name: 'Lajpat Nagar IV, South Delhi',
+        detail: 'Amar Colony • Authentic Punjabi & Bengali home cooks',
+        tag: 'Active Cluster',
+      },
+      {
+        id: 'dwarka-6',
+        name: 'Dwarka Sector 6, South West Delhi',
+        detail: 'Central Market • Family tiffins & weekly meal subscriptions',
+        tag: 'Active Cluster',
+      },
+    ];
+
+    const CUISINE_CATEGORIES = [
+      { id: 'All', label: 'All Chefs', emoji: '🍱' },
+      { id: 'Ghar Ki Thali', label: 'Ghar Ki Thali', emoji: '🥘' },
+      { id: 'North Indian', label: 'North Indian', emoji: '🫓' },
+      { id: 'Bengali & East', label: 'Bengali & East', emoji: '🐟' },
+      { id: 'South Indian', label: 'South Indian', emoji: '🥥' },
+      { id: 'Jain / Satvik', label: 'Jain / Satvik', emoji: '🌿' },
+      { id: 'High-Protein Home Meals', label: 'High-Protein', emoji: '💪' },
+    ];
+
+    const HOME_CHEFS = [
+      {
+        id: 'chef-sunita',
+        kitchenName: "Sunita Aunty's Rasoi",
+        chefName: 'Sunita Verma',
+        experience: '18 yrs home cooking',
+        avatar: '👩‍🍳',
+        rating: 4.9,
+        reviewsCount: 340,
+        distanceKm: 1.8,
+        deliveryFee: 0, // Free within 2 km
+        prepWindow: '35 mins',
+        nextSlot: 'Lunch: 12:30 – 1:30 PM',
+        pureVeg: false,
+        cuisines: ['Ghar Ki Thali', 'North Indian'],
+        specialties: ['Phulka Thali', 'Rajma Chawal', 'Zero Soda'],
+        fssai: '23325004001892',
+        bio: '"Cooking authentic Punjabi & Delhi home meals for 18 years using cold-pressed mustard oil, chakki fresh atta, and zero artificial colors."',
+        weeklyPrice: 1199,
+        menu: [
+          {
+            id: 'yt-101',
+            name: 'Ghar Ki Complete Punjabi Thali',
+            price: 165,
+            veg: true,
+            bestseller: true,
+            prepTime: '30 mins',
+            portion: '4 Ghee Phulkas, Punjabi Dal Tadka, Aloo Gobhi Matar, Jeera Rice, Boondi Raita & Homemade Amla Pickle',
+            ingredients: 'Chakki whole wheat, yellow moong & toor dal, fresh cauliflower, farm curd, cow ghee',
+            allergens: ['Contains Dairy', 'Contains Gluten', 'Nut-Free'],
+          },
+          {
+            id: 'yt-102',
+            name: 'Dilli-Style Rajma Chawal Bowl',
+            price: 145,
+            veg: true,
+            bestseller: true,
+            prepTime: '25 mins',
+            portion: '450g Creamy Jammu Rajma, Steamed Basmati Rice, Sirka Pyaz & Mint Chutney',
+            ingredients: 'Red kidney beans, heirloom tomatoes, ginger-garlic paste, aged basmati rice',
+            allergens: ['Nut-Free', 'Gluten-Free'],
+          },
+          {
+            id: 'yt-103',
+            name: 'Homestyle Tariwala Chicken & 3 Rotis',
+            price: 210,
+            veg: false,
+            bestseller: false,
+            prepTime: '40 mins',
+            portion: '3 Home-cooked Chicken Pieces in light onion-tomato gravy + 3 Ghee Rotis + Salad',
+            ingredients: 'Fresh chicken, whole garam masala, cold-pressed mustard oil, whole wheat rotis',
+            allergens: ['Contains Gluten', 'Dairy-Free', 'Nut-Free'],
+          },
+        ],
+      },
+      {
+        id: 'chef-ananya',
+        kitchenName: "Ananya's Bengali Kitchen",
+        chefName: 'Ananya Chatterjee',
+        experience: '12 yrs home cooking',
+        avatar: '🍛',
+        rating: 4.8,
+        reviewsCount: 215,
+        distanceKm: 2.5,
+        deliveryFee: 20,
+        prepWindow: '40 mins',
+        nextSlot: 'Lunch: 1:00 – 2:00 PM',
+        pureVeg: false,
+        cuisines: ['Bengali & East', 'Ghar Ki Thali'],
+        specialties: ['Shorshe Rui', 'Kosha Mangsho', 'Aloo Posto'],
+        fssai: '23325004002411',
+        bio: '"Bringing authentic Kolkata para kitchen recipes to Delhi. Every meal is cooked fresh in small batches with freshly ground mustard & poppy seeds."',
+        weeklyPrice: 1349,
+        menu: [
+          {
+            id: 'yt-201',
+            name: 'Kolkata Homestyle Rui Maach Thali',
+            price: 225,
+            veg: false,
+            bestseller: true,
+            prepTime: '35 mins',
+            portion: '2 Pcs Mustard Rui Fish Curry, Gobindobhog Steamed Rice, Musur Dal, Jhuri Aloo Bhaja & Tomato Chutney',
+            ingredients: 'Freshwater Rohu fish, yellow & black mustard paste, green chillies, kacchi ghani mustard oil',
+            allergens: ['Contains Fish', 'Gluten-Free', 'Dairy-Free'],
+          },
+          {
+            id: 'yt-202',
+            name: 'Niramish Aloo Posto & Luchi Meal',
+            price: 175,
+            veg: true,
+            bestseller: true,
+            prepTime: '30 mins',
+            portion: '4 Flaky Luchis, Traditional Poppy Seed Potatoes (Aloo Posto), Cholar Dal & Mishti Doi',
+            ingredients: 'White poppy seeds (posto), Bengal gram dal, coconut slivers, homemade sweet curd',
+            allergens: ['Contains Gluten', 'Contains Dairy'],
+          },
+        ],
+      },
+      {
+        id: 'chef-gurpreet',
+        kitchenName: "Gurpreet Kaur's Tandoor & Tiffin",
+        chefName: 'Gurpreet Kaur',
+        experience: '15 yrs home cooking',
+        avatar: '💪',
+        rating: 4.9,
+        reviewsCount: 290,
+        distanceKm: 2.1,
+        deliveryFee: 15,
+        prepWindow: '30 mins',
+        nextSlot: 'Dinner: 7:30 – 8:30 PM',
+        pureVeg: false,
+        cuisines: ['High-Protein Home Meals', 'North Indian'],
+        specialties: ['42g Protein Bowls', 'Multigrain Rotis', 'Zero Refined Oil'],
+        fssai: '23325004003190',
+        bio: '"Designed for busy Delhi professionals & fitness lovers—high-protein, macro-balanced home meals cooked in olive & desi ghee without heavy restaurant cream."',
+        weeklyPrice: 1399,
+        menu: [
+          {
+            id: 'yt-301',
+            name: 'High-Protein Tandoori Chicken & Quinoa Tiffin',
+            price: 230,
+            veg: false,
+            bestseller: true,
+            prepTime: '30 mins',
+            portion: '180g Grilled Herb Chicken Breast (44g Protein), Herb Quinoa-Brown Rice, Sautéed Broccoli & Mint Curd Dip',
+            ingredients: 'Skinless chicken breast, organic quinoa, hung curd, garlic, olive oil, seasonal greens',
+            allergens: ['Contains Dairy', 'Gluten-Free', 'Nut-Free'],
+          },
+          {
+            id: 'yt-302',
+            name: 'Soya & Paneer Bhurji High-Protein Thali',
+            price: 185,
+            veg: true,
+            bestseller: true,
+            prepTime: '25 mins',
+            portion: 'Low-fat Malai Paneer & Soya Granules Bhurji (36g Protein), 3 Multigrain Rotis & Moong Sprout Salad',
+            ingredients: 'Fresh homemade paneer, non-GMO soya chunks, ragi-jowar-wheat multigrain flour',
+            allergens: ['Contains Dairy', 'Contains Gluten', 'Contains Soy'],
+          },
+        ],
+      },
+      {
+        id: 'chef-meenakshi',
+        kitchenName: "Meenakshi's Dakshin Tiffin",
+        chefName: 'Meenakshi Iyer',
+        experience: '20 yrs home cooking',
+        avatar: '🥥',
+        rating: 4.7,
+        reviewsCount: 198,
+        distanceKm: 1.5,
+        deliveryFee: 0,
+        prepWindow: '25 mins',
+        nextSlot: 'Lunch: 12:30 – 1:30 PM',
+        pureVeg: true,
+        cuisines: ['South Indian', 'Ghar Ki Thali'],
+        specialties: ['Stone-Ground Batter', 'Drumstick Sambar', 'Pure Veg'],
+        fssai: '23325004004502',
+        bio: '"Pure vegetarian Tamil & Udupi home kitchen. We ferment our own batters naturally and roast sambar podi fresh every Sunday."',
+        weeklyPrice: 1099,
+        menu: [
+          {
+            id: 'yt-401',
+            name: 'Traditional South Indian Mini Meals Tiffin',
+            price: 160,
+            veg: true,
+            bestseller: true,
+            prepTime: '25 mins',
+            portion: 'Steamed Ponni Rice, Drumstick Sambar, Pepper Rasam, Beans Poriyal, Appalam & Curd Rice',
+            ingredients: 'Ponni rice, toor dal, fresh drumsticks, tamarind, curry leaves, cold-pressed sesame oil',
+            allergens: ['Contains Dairy', 'Gluten-Free', 'Nut-Free'],
+          },
+          {
+            id: 'yt-402',
+            name: 'Ghee Podi Idli (4 Pcs) & Mini Masala Dosa',
+            price: 140,
+            veg: true,
+            bestseller: false,
+            prepTime: '20 mins',
+            portion: '4 Soft Steamed Idlis tossed in Sesame Gunpowder + 1 Crispy Masala Dosa + 2 Fresh Coconut Chutneys',
+            ingredients: 'Fermented urad-rice batter, roasted chana dal podi, fresh grated coconut, pure ghee',
+            allergens: ['Contains Dairy', 'Gluten-Free'],
+          },
+        ],
+      },
+      {
+        id: 'chef-ritu',
+        kitchenName: "Ritu's Satvik Bhojan",
+        chefName: 'Ritu Jain',
+        experience: '14 yrs home cooking',
+        avatar: '🌿',
+        rating: 4.8,
+        reviewsCount: 176,
+        distanceKm: 2.8,
+        deliveryFee: 20,
+        prepWindow: '30 mins',
+        nextSlot: 'Dinner: 7:00 – 8:00 PM',
+        pureVeg: true,
+        cuisines: ['Jain / Satvik', 'Ghar Ki Thali'],
+        specialties: ['100% No Onion No Garlic', 'Jain Certified', 'Light & Digestible'],
+        fssai: '23325004005118',
+        bio: '"Dedicated 100% Jain & Satvik home kitchen. Zero onion, zero garlic, zero root vegetables—pure, light, soulful ghar ka khana."',
+        weeklyPrice: 1149,
+        menu: [
+          {
+            id: 'yt-501',
+            name: 'Sampoorna Jain Satvik Thali',
+            price: 170,
+            veg: true,
+            bestseller: true,
+            prepTime: '30 mins',
+            portion: '4 Ghee Phulkas, Paneer Makhana Curry (No Onion/Garlic), Panchmel Dal, Jeera Rice & Roasted Papad',
+            ingredients: 'Fresh paneer, fox nuts (makhana), 5-lentil mix, rock salt (sendha namak), pure cow ghee',
+            allergens: ['Contains Dairy', 'Contains Gluten', 'No Onion/Garlic'],
+          },
+          {
+            id: 'yt-502',
+            name: 'Moong Dal Khichdi & Kadhi Comfort Box',
+            price: 135,
+            veg: true,
+            bestseller: true,
+            prepTime: '25 mins',
+            portion: '450g Ghee-tempered Yellow Moong Khichdi + Gujarati-style Sweet & Tangy Kadhi',
+            ingredients: 'Split yellow moong dal, short-grain rice, sour buttermilk, cumin, asafoetida (hing)',
+            allergens: ['Contains Dairy', 'Gluten-Free', 'No Onion/Garlic'],
+          },
+        ],
+      },
+    ];
+
+    const LIVE_ORDER_STAGES = [
+      {
+        title: 'Chef Accepted & Sourcing Fresh Ingredients',
+        sub: 'Prepping fresh vegetables & dough in home kitchen',
+        eta: '35 mins',
+        icon: 'fa-basket-shopping',
+        markerPos: { x: 65, y: 175 },
+      },
+      {
+        title: 'Cooking in Home Kitchen',
+        sub: 'Rotis being rolled & dal simmering fresh on the stove',
+        eta: '20 mins',
+        icon: 'fa-fire-burner',
+        markerPos: { x: 145, y: 108 },
+      },
+      {
+        title: 'Packed & Out for Delivery by Chef / Family Rider',
+        sub: 'Insulated hot tiffin en route to your Delhi address',
+        eta: '8 mins',
+        icon: 'fa-motorcycle',
+        markerPos: { x: 245, y: 86 },
+      },
+      {
+        title: 'Delivered via 4-Digit Delivery OTP',
+        sub: 'OTP verified at doorstep! Enjoy your homemade meal',
+        eta: 'Delivered',
+        icon: 'fa-circle-check',
+        markerPos: { x: 335, y: 55 },
+      },
+    ];
+
+    const INITIAL_PAST_ORDERS = [
+      {
+        id: 'YT-3891',
+        date: 'Yesterday, 1:15 PM',
+        chefId: 'chef-sunita',
+        kitchenName: "Sunita Aunty's Rasoi",
+        itemsText: '1 × Ghar Ki Complete Punjabi Thali',
+        total: 175,
+        rating: 5,
+      },
+      {
+        id: 'YT-3740',
+        date: 'Tue, 8:10 PM',
+        chefId: 'chef-meenakshi',
+        kitchenName: "Meenakshi's Dakshin Tiffin",
+        itemsText: '1 × Traditional South Indian Mini Meals Tiffin',
+        total: 170,
+        rating: 5,
+      },
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. APPLICATION STATE
+    // -------------------------------------------------------------------------
+    const state = {
+      activeTab: 'explore', // 'explore' | 'subscriptions' | 'orders' | 'profile'
+      selectedClusterId: 'shalimar-bagh',
+      orderMode: 'today', // 'today' | 'weekly'
+      exploreFilters: {
+        search: '',
+        category: 'All',
+        pureVeg: false,
+        freeDelivery: false,
+        topRated: false,
+      },
+      activeChefId: null,
+      chefMenuVegOnly: false,
+      chefPlanType: 'single', // 'single' | 'trial5'
+      cart: {
+        chefId: null,
+        items: {}, // { [itemId]: { qty, planType } }
+        slot: 'Today Lunch • 1:00 PM – 1:30 PM',
+        promoCode: null,
+        paymentMethod: 'UPI',
+      },
+      pendingSwitchItem: null,
+      liveOrder: null,
+      pastOrders: [...INITIAL_PAST_ORDERS],
+      stageTimer: null,
+    };
+
+    // -------------------------------------------------------------------------
+    // 3. INITIALIZE APP
+    // -------------------------------------------------------------------------
+    document.addEventListener('DOMContentLoaded', () => {
+      renderDelhiClustersModal();
+      renderCategoryChips();
+      renderChefsFeed();
+      renderSubscriptionsTab();
+      renderOrdersTab();
+    });
+
+    // -------------------------------------------------------------------------
+    // 4. BOTTOM NAVIGATION & SCREEN ROUTING
+    // -------------------------------------------------------------------------
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      state.activeChefId = null;
+
+      // Hide all screens including chef detail screen
+      ['explore', 'subscriptions', 'orders', 'profile', 'chef-detail'].forEach((id) => {
+        document.getElementById(`screen-${id}`).classList.add('hidden');
+      });
+
+      document.getElementById(`screen-${tabName}`).classList.remove('hidden');
+
+      // Update Bottom Nav active styles
+      ['explore', 'subscriptions', 'orders', 'profile'].forEach((t) => {
+        const btn = document.getElementById(`nav-${t}`);
+        const icon = btn.querySelector('i');
+        if (t === tabName) {
+          btn.classList.remove('text-stone-400', 'font-semibold');
+          btn.classList.add('text-charcoal', 'font-extrabold');
+          icon.classList.add('text-turmeric-dark');
+        } else {
+          btn.classList.add('text-stone-400', 'font-semibold');
+          btn.classList.remove('text-charcoal', 'font-extrabold');
+          icon.classList.remove('text-turmeric-dark');
+        }
+      });
+
+      if (tabName === 'explore') renderChefsFeed();
+      if (tabName === 'subscriptions') renderSubscriptionsTab();
+      if (tabName === 'orders') renderOrdersTab();
+
+      updateFloatingTiffinBar();
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. DELHI NEIGHBOURHOOD CLUSTER SELECTOR
+    // -------------------------------------------------------------------------
+    function toggleLocationModal(show) {
+      document.getElementById('location-modal').classList.toggle('hidden', !show);
+    }
+
+    function renderDelhiClustersModal() {
+      const container = document.getElementById('delhi-clusters-list');
+      container.innerHTML = DELHI_CLUSTERS.map((cluster) => {
+        const isSelected = cluster.id === state.selectedClusterId;
+        return `
+          <button
+            onclick="selectDelhiCluster('${cluster.id}')"
+            class="w-full p-3 rounded-2xl border text-left transition flex items-start justify-between gap-2 ${
+              isSelected
+                ? 'border-turmeric bg-turmeric-light/60'
+                : 'border-cream-border bg-white hover:border-turmeric'
+            }"
+          >
+            <div class="flex items-start gap-2.5">
+              <i class="fa-solid fa-location-dot mt-1 text-xs ${isSelected ? 'text-terracotta' : 'text-stone-400'}"></i>
+              <div>
+                <p class="text-xs font-extrabold text-charcoal">${cluster.name}</p>
+                <p class="text-[11px] text-stone-500 mt-0.5">${cluster.detail}</p>
+              </div>
+            </div>
+            <span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-md shrink-0 ${
+              isSelected ? 'bg-charcoal text-turmeric' : 'bg-cream-warm text-stone-600'
+            }">${cluster.tag}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDelhiCluster(clusterId) {
+      state.selectedClusterId = clusterId;
+      const cluster = DELHI_CLUSTERS.find((c) => c.id === clusterId);
+      document.getElementById('current-cluster-title').textContent = cluster.name;
+      document.getElementById('current-cluster-subtitle').textContent = cluster.detail;
+      renderDelhiClustersModal();
+      toggleLocationModal(false);
+      showToast(`Switched cluster to ${cluster.name}`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. HOME DISCOVERY FEED (CHEFS, FILTERS, MODE TOGGLE)
+    // -------------------------------------------------------------------------
+    function setOrderMode(mode) {
+      state.orderMode = mode;
+      const todayBtn = document.getElementById('mode-today-btn');
+      const weeklyBtn = document.getElementById('mode-weekly-btn');
+
+      if (mode === 'today') {
+        todayBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-charcoal text-white shadow-2xs transition';
+        weeklyBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold text-charcoal hover:bg-white/40 transition';
+      } else {
+        weeklyBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-charcoal text-white shadow-2xs transition';
+        todayBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold text-charcoal hover:bg-white/40 transition';
+      }
+      renderChefsFeed();
+    }
+
+    function renderCategoryChips() {
+      const container = document.getElementById('category-chips');
+      container.innerHTML = CUISINE_CATEGORIES.map((cat) => {
+        const active = state.exploreFilters.category === cat.id;
+        return `
+          <button
+            onclick="selectCuisineCategory('${cat.id}')"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-xs font-bold shrink-0 transition ${
+              active
+                ? 'bg-charcoal text-turmeric border-charcoal shadow-2xs'
+                : 'bg-white text-charcoal border-cream-border hover:border-turmeric'
+            }"
+          >
+            <span>${cat.emoji}</span>
+            <span>${cat.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCuisineCategory(catId) {
+      state.exploreFilters.category = catId;
+      renderCategoryChips();
+      renderChefsFeed();
+    }
+
+    function handleExploreSearch(val) {
+      state.exploreFilters.search = val.trim().toLowerCase();
+      document.getElementById('explore-search-clear').classList.toggle('hidden', val.length === 0);
+      renderChefsFeed();
+    }
+
+    function clearExploreSearch() {
+      document.getElementById('explore-search-input').value = '';
+      handleExploreSearch('');
+    }
+
+    function toggleQuickFilter(key) {
+      state.exploreFilters[key] = !state.exploreFilters[key];
+      const map = {
+        pureVeg: 'pill-pure-veg',
+        freeDelivery: 'pill-free-delivery',
+        topRated: 'pill-top-rated',
+      };
+      const btn = document.getElementById(map[key]);
+      if (state.exploreFilters[key]) {
+        btn.classList.add('border-forest', 'bg-forest-light', 'text-forest');
+        btn.classList.remove('border-cream-border', 'bg-white', 'text-charcoal');
+      } else {
+        btn.classList.remove('border-forest', 'bg-forest-light', 'text-forest');
+        btn.classList.add('border-cream-border', 'bg-white', 'text-charcoal');
+      }
+      renderChefsFeed();
+    }
+
+    function renderChefsFeed() {
+      const { search, category, pureVeg, freeDelivery, topRated } = state.exploreFilters;
+
+      const filtered = HOME_CHEFS.filter((chef) => {
+        if (pureVeg && !chef.pureVeg) return false;
+        if (freeDelivery && chef.deliveryFee > 0) return false;
+        if (topRated && chef.rating < 4.6) return false;
+
+        if (category !== 'All' && !chef.cuisines.includes(category)) return false;
+
+        if (search) {
+          const inKitchen = chef.kitchenName.toLowerCase().includes(search) || chef.chefName.toLowerCase().includes(search);
+          const inCuisine = chef.cuisines.some((c) => c.toLowerCase().includes(search));
+          const inMenu = chef.menu.some((m) => m.name.toLowerCase().includes(search) || m.portion.toLowerCase().includes(search));
+          if (!inKitchen && !inCuisine && !inMenu) return false;
+        }
+        return true;
+      });
+
+      const listEl = document.getElementById('chefs-list');
+      document.getElementById('chefs-count-badge').textContent = `${filtered.length} ${filtered.length === 1 ? 'chef' : 'chefs'}`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-3xl p-7 text-center border border-cream-border">
+            <div class="text-4xl mb-2">🍲</div>
+            <h3 class="font-display text-sm font-extrabold text-charcoal">No home chefs match these filters</h3>
+            <p class="text-xs text-stone-500 mt-1 mb-4">Reset filters to see all verified kitchens in your Delhi cluster.</p>
+            <button onclick="resetAllExploreFilters()" class="bg-turmeric text-charcoal text-xs font-extrabold px-4 py-2 rounded-xl">
+              Show All Home Chefs
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((chef) => {
+          const featuredDish = chef.menu[0];
+          const priceDisplay =
+            state.orderMode === 'weekly'
+              ? `₹${chef.weeklyPrice}/week (5 Lunches)`
+              : `₹${featuredDish.price} • ${featuredDish.name}`;
+
+          return `
+            <div
+              onclick="openChefProfile('${chef.id}')"
+              class="bg-white rounded-3xl p-4 border border-cream-border shadow-2xs hover:shadow-md hover:border-turmeric transition cursor-pointer active:scale-[0.99]"
+            >
+              <!-- Top Row: Chef Avatar, Kitchen Name, Rating -->
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="flex items-start gap-3 min-w-0">
+                  <div class="w-12 h-12 rounded-2xl bg-cream-warm border border-cream-border flex items-center justify-center text-2xl shrink-0">
+                    ${chef.avatar}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <h3 class="font-display text-base font-extrabold text-charcoal truncate">${chef.kitchenName}</h3>
+                      ${
+                        chef.pureVeg
+                          ? `<span class="w-3.5 h-3.5 border border-forest rounded-xs flex items-center justify-center shrink-0" title="100% Pure Veg Kitchen">
+                              <span class="w-1.5 h-1.5 rounded-full bg-forest"></span>
+                            </span>`
+                          : ''
+                      }
+                    </div>
+                    <p class="text-[11px] font-semibold text-terracotta">By ${chef.chefName} • ${chef.experience}</p>
+                    <p class="text-[11px] text-stone-500 truncate mt-0.5">${chef.cuisines.join(' • ')}</p>
+                  </div>
+                </div>
+
+                <div class="text-right shrink-0">
+                  <span class="bg-forest text-white text-xs font-extrabold px-2 py-0.5 rounded-lg inline-flex items-center gap-1">
+                    ${chef.rating} <i class="fa-solid fa-star text-[9px]"></i>
+                  </span>
+                  <span class="block text-[10px] text-stone-400 mt-0.5">(${chef.reviewsCount})</span>
+                </div>
+              </div>
+
+              <!-- Pitch Deck Trust Badges Row -->
+              <div class="flex flex-wrap gap-1.5 mt-3">
+                <span class="inline-flex items-center gap-1 bg-forest-light text-forest text-[10px] font-extrabold px-2 py-0.5 rounded-md">
+                  <i class="fa-solid fa-shield-check"></i> FSSAI Verified
+                </span>
+                <span class="inline-flex items-center gap-1 bg-forest-light text-forest text-[10px] font-extrabold px-2 py-0.5 rounded-md">
+                  <i class="fa-solid fa-house-circle-check"></i> Kitchen Inspected
+                </span>
+                <span class="inline-flex items-center gap-1 bg-turmeric-light text-turmeric-deep text-[10px] font-extrabold px-2 py-0.5 rounded-md">
+                  <i class="fa-solid fa-bicycle"></i> Chef-Delivered (${chef.distanceKm} km)
+                </span>
+              </div>
+
+              <!-- Today's Highlight Dish / Weekly Plan Preview -->
+              <div class="mt-3 bg-cream-warm border border-cream-border rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold uppercase text-stone-400 block">
+                    ${state.orderMode === 'weekly' ? '5-Day Tiffin Subscription' : "Today's Fresh Highlight"}
+                  </span>
+                  <p class="text-xs font-extrabold text-charcoal truncate">${priceDisplay}</p>
+                </div>
+                <span class="text-[11px] font-extrabold text-terracotta shrink-0">View Menu →</span>
+              </div>
+
+              <!-- Footer: Delivery Slot & Chef Delivery Fee -->
+              <div class="mt-3 pt-2.5 border-t border-dashed border-cream-border flex items-center justify-between text-[11px]">
+                <span class="font-semibold text-stone-600 flex items-center gap-1">
+                  <i class="fa-regular fa-clock text-terracotta"></i> ${chef.nextSlot}
+                </span>
+                <span class="font-extrabold ${chef.deliveryFee === 0 ? 'text-forest' : 'text-charcoal'}">
+                  ${chef.deliveryFee === 0 ? 'FREE Chef Delivery' : `₹${chef.deliveryFee} Chef Delivery`}
+                </span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function resetAllExploreFilters() {
+      state.exploreFilters = {
+        search: '',
+        category: 'All',
+        pureVeg: false,
+        freeDelivery: false,
+        topRated: false,
+      };
+      document.getElementById('explore-search-input').value = '';
+      document.getElementById('explore-search-clear').classList.add('hidden');
+      ['pill-pure-veg', 'pill-free-delivery', 'pill-top-rated'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.classList.remove('border-forest', 'bg-forest-light', 'text-forest');
+        el.classList.add('border-cream-border', 'bg-white', 'text-charcoal');
+      });
+      renderCategoryChips();
+      renderChefsFeed();
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. CHEF PROFILE & TRANSPARENT MENU VIEW
+    // -------------------------------------------------------------------------
+    function openChefProfile(chefId, defaultPlan = 'single') {
+      state.activeChefId = chefId;
+      state.chefMenuVegOnly = false;
+      state.chefPlanType = defaultPlan;
+
+      const vegBtn = document.getElementById('detail-veg-filter-btn');
+      vegBtn.classList.remove('border-forest', 'bg-forest-light', 'text-forest');
+      vegBtn.classList.add('border-cream-border', 'bg-white', 'text-charcoal');
+
+      // Hide tab screens and show chef-detail screen
+      ['explore', 'subscriptions', 'orders', 'profile'].forEach((id) => {
+        document.getElementById(`screen-${id}`).classList.add('hidden');
+      });
+      document.getElementById('screen-chef-detail').classList.remove('hidden');
+
+      renderChefProfileScreen();
+      updateFloatingTiffinBar();
+    }
+
+    function closeChefProfile() {
+      state.activeChefId = null;
+      switchTab(state.activeTab);
+    }
+
+    function toggleChefMenuVegFilter() {
+      state.chefMenuVegOnly = !state.chefMenuVegOnly;
+      const btn = document.getElementById('detail-veg-filter-btn');
+      if (state.chefMenuVegOnly) {
+        btn.classList.add('border-forest', 'bg-forest-light', 'text-forest');
+        btn.classList.remove('border-cream-border', 'bg-white', 'text-charcoal');
+      } else {
+        btn.classList.remove('border-forest', 'bg-forest-light', 'text-forest');
+        btn.classList.add('border-cream-border', 'bg-white', 'text-charcoal');
+      }
+      renderChefMenuItems();
+    }
+
+    function setChefPlanType(planType) {
+      state.chefPlanType = planType;
+      const singleBtn = document.getElementById('plan-single-btn');
+      const trialBtn = document.getElementById('plan-trial-btn');
+
+      if (planType === 'single') {
+        singleBtn.className = 'py-2 px-2 rounded-lg text-xs font-extrabold bg-turmeric text-charcoal shadow-2xs transition';
+        trialBtn.className = 'py-2 px-2 rounded-lg text-xs font-extrabold text-stone-600 hover:text-charcoal transition flex items-center justify-center gap-1';
+      } else {
+        trialBtn.className = 'py-2 px-2 rounded-lg text-xs font-extrabold bg-turmeric text-charcoal shadow-2xs transition flex items-center justify-center gap-1';
+        singleBtn.className = 'py-2 px-2 rounded-lg text-xs font-extrabold text-stone-600 hover:text-charcoal transition';
+      }
+      renderChefMenuItems();
+    }
+
+    function renderChefProfileScreen() {
+      const chef = HOME_CHEFS.find((c) => c.id === state.activeChefId);
+      if (!chef) return;
+
+      document.getElementById('detail-nav-kitchen').textContent = chef.kitchenName;
+      document.getElementById('detail-nav-sub').textContent = `${chef.nextSlot} • Chef-Delivered (${chef.distanceKm} km)`;
+      document.getElementById('detail-chef-avatar').textContent = chef.avatar;
+      document.getElementById('detail-kitchen-name').textContent = chef.kitchenName;
+      document.getElementById('detail-chef-rating').innerHTML = `${chef.rating} <i class="fa-solid fa-star text-[9px]"></i>`;
+      document.getElementById('detail-chef-person').textContent = `Cooked by ${chef.chefName} • ${chef.experience}`;
+      document.getElementById('detail-chef-cuisines').textContent = chef.cuisines.join(' • ');
+      document.getElementById('detail-chef-bio').textContent = chef.bio;
+      document.getElementById('detail-delivery-badge').innerHTML = `<i class="fa-solid fa-bicycle"></i> Chef-Delivered (${chef.distanceKm} km)`;
+      document.getElementById('detail-next-slot').textContent = chef.nextSlot;
+      document.getElementById('detail-delivery-fee').textContent =
+        chef.deliveryFee === 0 ? 'FREE within 2 km' : `₹${chef.deliveryFee} flat chef fee`;
+      document.getElementById('detail-fssai-number').textContent = `Reg. No. ${chef.fssai} (Verified)`;
+
+      setChefPlanType(state.chefPlanType);
+    }
+
+    function getEffectiveItemPrice(basePrice, planType) {
+      if (planType === 'trial5') {
+        // 5 meals at 10% discount
+        return Math.round(basePrice * 5 * 0.9);
+      }
+      return basePrice;
+    }
+
+    function renderChefMenuItems() {
+      const chef = HOME_CHEFS.find((c) => c.id === state.activeChefId);
+      if (!chef) return;
+
+      const items = chef.menu.filter((item) => (!state.chefMenuVegOnly ? true : item.veg));
+      const container = document.getElementById('detail-menu-list');
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center text-xs text-stone-500 border border-cream-border">
+            No vegetarian dishes available in this filter.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items
+        .map((item) => {
+          const cartEntry = state.cart.chefId === chef.id ? state.cart.items[item.id] : null;
+          const qty = cartEntry ? cartEntry.qty : 0;
+          const displayPrice = getEffectiveItemPrice(item.price, state.chefPlanType);
+
+          return `
+            <div class="bg-white rounded-2xl p-4 border border-cream-border shadow-2xs space-y-2.5">
+              <!-- Top Row: Veg/Non-Veg + Bestseller + Prep Time -->
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-4 h-4 border ${item.veg ? 'border-forest' : 'border-terracotta'} rounded-xs flex items-center justify-center shrink-0">
+                    <span class="w-2 h-2 rounded-full ${item.veg ? 'bg-forest' : 'bg-terracotta'}"></span>
+                  </span>
+                  ${
+                    item.bestseller
+                      ? `<span class="bg-turmeric-light text-turmeric-deep text-[10px] font-extrabold px-2 py-0.5 rounded-md">★ Chef's Signature</span>`
+                      : ''
+                  }
+                </div>
+                <span class="text-[11px] font-semibold text-stone-500">
+                  <i class="fa-regular fa-clock text-terracotta"></i> Prep: ${item.prepTime}
+                </span>
+              </div>
+
+              <!-- Dish Title & Price -->
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex-1">
+                  <h4 class="font-display text-sm font-extrabold text-charcoal">${item.name}</h4>
+                  <div class="flex items-center gap-2 mt-0.5">
+                    <span class="text-sm font-extrabold text-charcoal">₹${displayPrice}</span>
+                    ${
+                      state.chefPlanType === 'trial5'
+                        ? `<span class="text-[10px] font-bold bg-forest-light text-forest px-1.5 py-0.5 rounded">5-Day Trial Pack</span>`
+                        : `<span class="text-[10px] text-stone-400">per tiffin</span>`
+                    }
+                  </div>
+                </div>
+
+                <!-- Add to Tiffin Stepper -->
+                <div class="shrink-0">
+                  ${
+                    qty === 0
+                      ? `<button
+                          onclick="addTiffinToCart('${chef.id}', '${item.id}')"
+                          class="px-3.5 py-2 rounded-xl bg-turmeric hover:bg-turmeric-dark text-charcoal font-extrabold text-xs shadow-2xs transition active:scale-95"
+                        >
+                          + Add to Tiffin
+                        </button>`
+                      : `<div class="w-26 py-1.5 px-2 rounded-xl bg-forest text-white font-extrabold text-xs flex items-center justify-between gap-2 shadow-xs">
+                          <button onclick="changeTiffinQty('${item.id}', -1)" class="w-6 h-6 rounded-lg hover:bg-forest-dark flex items-center justify-center">−</button>
+                          <span>${qty}</span>
+                          <button onclick="changeTiffinQty('${item.id}', 1)" class="w-6 h-6 rounded-lg hover:bg-forest-dark flex items-center justify-center">+</button>
+                        </div>`
+                  }
+                </div>
+              </div>
+
+              <!-- Portion Transparency Box -->
+              <div class="bg-cream-warm rounded-xl p-2.5 border border-cream-border text-[11px] space-y-1">
+                <p class="text-charcoal font-medium">
+                  <strong class="text-stone-700">Portion:</strong> ${item.portion}
+                </p>
+                <p class="text-stone-500">
+                  <strong class="text-stone-600">Key Ingredients:</strong> ${item.ingredients}
+                </p>
+              </div>
+
+              <!-- Allergen Tags -->
+              <div class="flex flex-wrap gap-1.5 pt-0.5">
+                ${item.allergens
+                  .map(
+                    (tag) => `
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${
+                    tag.includes('Free') || tag.includes('No Onion')
+                      ? 'bg-forest-light/70 border-forest/20 text-forest'
+                      : 'bg-cream border-cream-border text-stone-600'
+                  }">
+                    ${tag}
+                  </span>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. SUBSCRIPTIONS TAB RENDERING
+    // -------------------------------------------------------------------------
+    function renderSubscriptionsTab() {
+      const container = document.getElementById('subscription-plans-list');
+      container.innerHTML = HOME_CHEFS.map((chef) => {
+        const mainDish = chef.menu[0];
+        return `
+          <div class="bg-white rounded-3xl p-4 border border-cream-border shadow-2xs space-y-3">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-11 h-11 rounded-2xl bg-turmeric-light flex items-center justify-center text-2xl shrink-0">
+                  ${chef.avatar}
+                </div>
+                <div>
+                  <h3 class="font-display text-sm font-extrabold text-charcoal">${chef.kitchenName}</h3>
+                  <p class="text-[11px] text-stone-500">${chef.cuisines.join(' • ')} • ${chef.distanceKm} km</p>
+                </div>
+              </div>
+              <span class="bg-forest text-white text-[11px] font-extrabold px-2 py-0.5 rounded-lg">
+                ${chef.rating} ★
+              </span>
+            </div>
+
+            <div class="bg-cream-warm rounded-2xl p-3 border border-cream-border">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-charcoal">Mon–Fri Homestyle Lunch Plan</span>
+                <span class="text-sm font-extrabold text-forest">₹${chef.weeklyPrice}<span class="text-[10px] font-normal text-stone-500">/wk</span></span>
+              </div>
+              <p class="text-[11px] text-stone-500 mt-1">Includes rotating daily menu featuring ${mainDish.name} &amp; seasonal homestyle sabzis.</p>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-stone-500"><i class="fa-solid fa-rotate text-forest"></i> Pause/skip anytime</span>
+              <button onclick="openChefProfile('${chef.id}', 'trial5')" class="bg-turmeric hover:bg-turmeric-dark text-charcoal text-xs font-extrabold px-3.5 py-2 rounded-xl transition">
+                Try 5-Day Trial Pack →
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. CART, CHECKOUT DRAWER & BILLING CALCULATIONS
+    // -------------------------------------------------------------------------
+    function addTiffinToCart(chefId, itemId) {
+      const totalCount = getTotalCartCount();
+      if (totalCount > 0 && state.cart.chefId && state.cart.chefId !== chefId) {
+        state.pendingSwitchItem = { chefId, itemId, planType: state.chefPlanType };
+        const oldChef = HOME_CHEFS.find((c) => c.id === state.cart.chefId);
+        const newChef = HOME_CHEFS.find((c) => c.id === chefId);
+        document.getElementById('chef-conflict-desc').textContent =
+          `Your tiffin box currently has homemade meals from ${oldChef.kitchenName}. Clear it and order from ${newChef.kitchenName} instead?`;
+        document.getElementById('chef-conflict-modal').classList.remove('hidden');
+        return;
+      }
+
+      state.cart.chefId = chefId;
+      if (!state.cart.items[itemId]) {
+        state.cart.items[itemId] = { qty: 1, planType: state.chefPlanType };
+      } else {
+        state.cart.items[itemId].qty += 1;
+        state.cart.items[itemId].planType = state.chefPlanType;
+      }
+
+      renderChefMenuItems();
+      updateFloatingTiffinBar();
+    }
+
+    function confirmSwitchChefCart() {
+      if (!state.pendingSwitchItem) return;
+      const { chefId, itemId, planType } = state.pendingSwitchItem;
+      state.cart = {
+        chefId,
+        items: { [itemId]: { qty: 1, planType } },
+        slot: state.cart.slot,
+        promoCode: state.cart.promoCode,
+        paymentMethod: state.cart.paymentMethod,
+      };
+      state.pendingSwitchItem = null;
+      closeChefConflictModal();
+      renderChefMenuItems();
+      updateFloatingTiffinBar();
+      showToast('Started fresh tiffin box!');
+    }
+
+    function closeChefConflictModal() {
+      state.pendingSwitchItem = null;
+      document.getElementById('chef-conflict-modal').classList.add('hidden');
+    }
+
+    function changeTiffinQty(itemId, delta) {
+      if (!state.cart.items[itemId]) return;
+      state.cart.items[itemId].qty += delta;
+      if (state.cart.items[itemId].qty <= 0) {
+        delete state.cart.items[itemId];
+      }
+
+      if (getTotalCartCount() === 0) {
+        state.cart.chefId = null;
+        closeCartDrawer();
+      }
+
+      if (state.activeChefId) renderChefMenuItems();
+      if (!document.getElementById('cart-drawer-modal').classList.contains('hidden')) {
+        renderCartDrawer();
+      }
+      updateFloatingTiffinBar();
+    }
+
+    function getTotalCartCount() {
+      return Object.values(state.cart.items).reduce((sum, entry) => sum + entry.qty, 0);
+    }
+
+    function computeTiffinBill() {
+      const chef = HOME_CHEFS.find((c) => c.id === state.cart.chefId);
+      if (!chef) {
+        return { mealTotal: 0, deliveryFee: 0, baseDeliveryFee: 0, packagingFee: 0, discount: 0, grandTotal: 0 };
+      }
+
+      let mealTotal = 0;
+      Object.entries(state.cart.items).forEach(([itemId, entry]) => {
+        const dish = chef.menu.find((m) => m.id === itemId);
+        if (dish) {
+          mealTotal += getEffectiveItemPrice(dish.price, entry.planType) * entry.qty;
+        }
+      });
+
+      const baseDeliveryFee = chef.deliveryFee;
+      const packagingFee = 10;
+      let deliveryFee = baseDeliveryFee;
+      let discount = 0;
+      let promoLabel = '';
+
+      if (state.cart.promoCode === 'GHARKAKHANA') {
+        discount = Math.min(50, mealTotal);
+        promoLabel = 'GHARKAKHANA (First Tiffin Offer)';
+      } else if (state.cart.promoCode === 'FREEDEL') {
+        deliveryFee = 0;
+        discount = baseDeliveryFee;
+        promoLabel = 'FREEDEL (Free Chef Delivery)';
+      }
+
+      const grandTotal = Math.max(0, mealTotal + baseDeliveryFee + packagingFee - discount);
+
+      return {
+        mealTotal,
+        deliveryFee,
+        baseDeliveryFee,
+        packagingFee,
+        discount,
+        promoLabel,
+        grandTotal,
+      };
+    }
+
+    function updateFloatingTiffinBar() {
+      const bar = document.getElementById('floating-tiffin-bar');
+      const count = getTotalCartCount();
+      if (count > 0) {
+        const chef = HOME_CHEFS.find((c) => c.id === state.cart.chefId);
+        const bill = computeTiffinBill();
+        document.getElementById('floating-tiffin-count').textContent = `${count} ${count === 1 ? 'TIFFIN' : 'TIFFINS'}`;
+        document.getElementById('floating-tiffin-total').textContent = `₹${bill.mealTotal}`;
+        document.getElementById('floating-tiffin-chef').textContent = chef ? chef.kitchenName : '';
+        bar.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function openCartDrawer() {
+      if (getTotalCartCount() === 0) return;
+      renderCartDrawer();
+      document.getElementById('cart-drawer-modal').classList.remove('hidden');
+    }
+
+    function closeCartDrawer() {
+      document.getElementById('cart-drawer-modal').classList.add('hidden');
+    }
+
+    function renderCartDrawer() {
+      const chef = HOME_CHEFS.find((c) => c.id === state.cart.chefId);
+      if (!chef) return;
+
+      document.getElementById('cart-drawer-chef-sub').textContent =
+        `Prepared & delivered by ${chef.kitchenName} (${chef.distanceKm} km)`;
+
+      const itemsContainer = document.getElementById('cart-drawer-items');
+      itemsContainer.innerHTML = Object.entries(state.cart.items)
+        .map(([itemId, entry]) => {
+          const dish = chef.menu.find((m) => m.id === itemId);
+          if (!dish) return '';
+          const unitPrice = getEffectiveItemPrice(dish.price, entry.planType);
+          return `
+            <div class="flex items-center justify-between gap-2.5">
+              <div class="flex items-start gap-2 min-w-0 flex-1">
+                <span class="mt-0.5 w-3.5 h-3.5 border ${dish.veg ? 'border-forest' : 'border-terracotta'} rounded-xs flex items-center justify-center shrink-0">
+                  <span class="w-1.5 h-1.5 rounded-full ${dish.veg ? 'bg-forest' : 'bg-terracotta'}"></span>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-charcoal truncate">${dish.name}</p>
+                  <p class="text-[10px] text-stone-500">
+                    ${entry.planType === 'trial5' ? '5-Day Trial Subscription' : 'Single Fresh Tiffin'} • ₹${unitPrice}
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5 shrink-0">
+                <div class="w-20 py-1 px-1.5 rounded-lg bg-cream-warm border border-cream-border text-charcoal font-extrabold text-xs flex items-center justify-between">
+                  <button onclick="changeTiffinQty('${dish.id}', -1)" class="w-5 h-5 flex items-center justify-center">−</button>
+                  <span>${entry.qty}</span>
+                  <button onclick="changeTiffinQty('${dish.id}', 1)" class="w-5 h-5 flex items-center justify-center">+</button>
+                </div>
+                <span class="text-xs font-extrabold text-charcoal w-12 text-right">₹${unitPrice * entry.qty}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      // Bill Summary
+      const bill = computeTiffinBill();
+      document.getElementById('bill-meal-total').textContent = `₹${bill.mealTotal}`;
+      document.getElementById('bill-chef-radius').textContent = `(${chef.distanceKm} km)`;
+      document.getElementById('bill-chef-delivery').innerHTML =
+        bill.deliveryFee === 0
+          ? `<span class="text-forest">FREE</span>`
+          : `₹${bill.deliveryFee}`;
+      document.getElementById('bill-packaging-fee').textContent = `₹${bill.packagingFee}`;
+
+      const promoRow = document.getElementById('bill-promo-row');
+      const promoBox = document.getElementById('applied-promo-box');
+      const promoInput = document.getElementById('promo-code-input');
+
+      if (state.cart.promoCode && bill.discount > 0) {
+        promoRow.classList.remove('hidden');
+        document.getElementById('bill-promo-label').textContent = bill.promoLabel;
+        document.getElementById('bill-promo-value').textContent = `-₹${bill.discount}`;
+
+        promoBox.classList.remove('hidden');
+        document.getElementById('applied-promo-title').textContent = `${state.cart.promoCode} Applied!`;
+        document.getElementById('applied-promo-sub').textContent = `You saved ₹${bill.discount} on this order`;
+        promoInput.value = state.cart.promoCode;
+      } else {
+        promoRow.classList.add('hidden');
+        promoBox.classList.add('hidden');
+      }
+
+      document.getElementById('bill-grand-total').textContent = `₹${bill.grandTotal}`;
+      document.getElementById('place-order-total-label').textContent = `₹${bill.grandTotal}`;
+    }
+
+    function selectDeliverySlot(radio) {
+      state.cart.slot = radio.value;
+      document.querySelectorAll('.slot-option').forEach((el) => {
+        el.classList.remove('border-turmeric', 'bg-turmeric-light/50');
+        el.classList.add('border-cream-border');
+      });
+      const card = radio.closest('.slot-option');
+      card.classList.remove('border-cream-border');
+      card.classList.add('border-turmeric', 'bg-turmeric-light/50');
+    }
+
+    function selectPayMethod(radio) {
+      state.cart.paymentMethod = radio.value;
+      document.querySelectorAll('.pay-method-card').forEach((el) => {
+        el.classList.remove('border-turmeric', 'bg-turmeric-light/50');
+        el.classList.add('border-cream-border');
+      });
+      const card = radio.closest('.pay-method-card');
+      card.classList.remove('border-cream-border');
+      card.classList.add('border-turmeric', 'bg-turmeric-light/50');
+    }
+
+    function applyPromoFromInput() {
+      const code = document.getElementById('promo-code-input').value.trim().toUpperCase();
+      applyPromo(code);
+    }
+
+    function applyPromo(code) {
+      if (code === 'GHARKAKHANA' || code === 'FREEDEL') {
+        state.cart.promoCode = code;
+        renderCartDrawer();
+        showToast(`Promo ${code} applied!`);
+      } else {
+        showToast('Try GHARKAKHANA or FREEDEL');
+      }
+    }
+
+    function removePromoCode() {
+      state.cart.promoCode = null;
+      document.getElementById('promo-code-input').value = '';
+      renderCartDrawer();
+      showToast('Promo code removed');
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. PLACE ORDER & LIVE CHEF-DELIVERY + 4-DIGIT OTP TRACKING
+    // -------------------------------------------------------------------------
+    function confirmAndPlaceOrder() {
+      const chef = HOME_CHEFS.find((c) => c.id === state.cart.chefId);
+      if (!chef) return;
+
+      const bill = computeTiffinBill();
+      const itemsSummary = Object.entries(state.cart.items)
+        .map(([itemId, entry]) => {
+          const dish = chef.menu.find((m) => m.id === itemId);
+          return `${entry.qty} × ${dish.name}${entry.planType === 'trial5' ? ' (5-Day Trial)' : ''}`;
+        })
+        .join(', ');
+
+      // Generate 4-digit doorstep OTP (defaulting to 4829 or random 4-digit)
+      const otpCode = Math.floor(1000 + Math.random() * 9000);
+
+      state.liveOrder = {
+        id: `YT-${Math.floor(4000 + Math.random() * 5999)}`,
+        chefId: chef.id,
+        kitchenName: chef.kitchenName,
+        chefAvatar: chef.avatar,
+        itemsText: itemsSummary,
+        slot: state.cart.slot,
+        total: bill.grandTotal,
+        otp: otpCode,
+        stageIndex: 0,
+      };
+
+      // Reset cart
+      state.cart = {
+        chefId: null,
+        items: {},
+        slot: state.cart.slot,
+        promoCode: null,
+        paymentMethod: state.cart.paymentMethod,
+      };
+
+      closeCartDrawer();
+      updateFloatingTiffinBar();
+
+      // Show live indicators in Header & Bottom Nav
+      document.getElementById('header-live-order-btn').classList.remove('hidden');
+      document.getElementById('header-live-order-btn').classList.add('flex');
+      document.getElementById('nav-orders-dot').classList.remove('hidden');
+
+      startLiveOrderTimer();
+      switchTab('orders');
+      showToast(`Tiffin order #${state.liveOrder.id} sent to ${chef.kitchenName}!`);
+    }
+
+    function startLiveOrderTimer() {
+      if (state.stageTimer) clearInterval(state.stageTimer);
+      state.stageTimer = setInterval(() => {
+        if (state.liveOrder && state.liveOrder.stageIndex < LIVE_ORDER_STAGES.length - 1) {
+          state.liveOrder.stageIndex += 1;
+          if (state.activeTab === 'orders') renderOrdersTab();
+        } else {
+          clearInterval(state.stageTimer);
+        }
+      }, 9000);
+    }
+
+    function advanceLiveOrderStage() {
+      if (!state.liveOrder) return;
+      if (state.liveOrder.stageIndex < LIVE_ORDER_STAGES.length - 1) {
+        state.liveOrder.stageIndex += 1;
+        renderOrdersTab();
+      }
+    }
+
+    function renderOrdersTab() {
+      const liveContainer = document.getElementById('live-order-container');
+      const simBtn = document.getElementById('simulate-stage-btn');
+
+      if (state.liveOrder) {
+        liveContainer.classList.remove('hidden');
+        const order = state.liveOrder;
+        const stage = LIVE_ORDER_STAGES[order.stageIndex];
+        const isDelivered = order.stageIndex === LIVE_ORDER_STAGES.length - 1;
+
+        simBtn.classList.toggle('hidden', isDelivered);
+        simBtn.classList.toggle('flex', !isDelivered);
+
+        document.getElementById('live-stage-title').textContent = stage.title;
+        document.getElementById('live-stage-sub').textContent = stage.sub;
+        document.getElementById('live-stage-eta').textContent = stage.eta;
+        document.getElementById('live-stage-icon').innerHTML = `<i class="fa-solid ${stage.icon}"></i>`;
+        document.getElementById('live-order-otp').textContent = order.otp;
+        document.getElementById('live-order-id-label').textContent = `#${order.id} • ₹${order.total}`;
+        document.getElementById('live-chef-emoji').textContent = order.chefAvatar;
+        document.getElementById('live-chef-name').textContent = order.kitchenName;
+
+        // Animate rider marker along neighbourhood route
+        const marker = document.getElementById('chef-rider-marker');
+        marker.style.transition = 'transform 0.9s cubic-bezier(0.22, 1, 0.36, 1)';
+        marker.setAttribute('transform', `translate(${stage.markerPos.x}, ${stage.markerPos.y})`);
+
+        // Render 4-stage vertical stepper
+        document.getElementById('live-stages-stepper').innerHTML = LIVE_ORDER_STAGES.map((st, idx) => {
+          const done = idx <= order.stageIndex;
+          const current = idx === order.stageIndex;
+          return `
+            <div class="flex items-start gap-3">
+              <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs shrink-0 transition ${
+                done ? 'bg-forest text-white' : 'bg-cream-warm text-stone-400 border border-cream-border'
+              } ${current ? 'ring-4 ring-turmeric-light' : ''}">
+                <i class="fa-solid ${st.icon}"></i>
+              </div>
+              <div class="flex-1 pt-0.5">
+                <p class="text-xs font-extrabold ${done ? 'text-charcoal' : 'text-stone-400'}">${st.title}</p>
+                <p class="text-[11px] ${current ? 'text-stone-600 font-medium' : 'text-stone-400'}">${st.sub}</p>
+              </div>
+              ${done ? `<i class="fa-solid fa-check text-forest text-xs mt-1"></i>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('delivered-rating-card').classList.toggle('hidden', !isDelivered);
+      } else {
+        liveContainer.classList.add('hidden');
+        simBtn.classList.add('hidden');
+        simBtn.classList.remove('flex');
+      }
+
+      // Render Past Orders
+      document.getElementById('past-orders-list').innerHTML = state.pastOrders
+        .map(
+          (po) => `
+          <div class="bg-white rounded-2xl p-3.5 border border-cream-border space-y-2.5">
+            <div class="flex items-start justify-between">
+              <div>
+                <h4 class="font-display text-xs font-extrabold text-charcoal">${po.kitchenName}</h4>
+                <p class="text-[10px] text-stone-400">${po.date} • Order #${po.id}</p>
+              </div>
+              <span class="bg-forest-light text-forest text-[10px] font-extrabold px-2 py-0.5 rounded">
+                Delivered • ${po.rating}★
+              </span>
+            </div>
+            <p class="text-xs text-stone-600">${po.itemsText}</p>
+            <div class="pt-2 border-t border-dashed border-cream-border flex items-center justify-between">
+              <span class="text-xs font-extrabold text-charcoal">Paid ₹${po.total}</span>
+              <button onclick="openChefProfile('${po.chefId}')" class="bg-turmeric-light hover:bg-turmeric text-charcoal text-[11px] font-extrabold px-3 py-1.5 rounded-xl transition">
+                Reorder Tiffin ↻
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function rateChefOrder(stars) {
+      if (!state.liveOrder) return;
+      state.pastOrders.unshift({
+        id: state.liveOrder.id,
+        date: 'Today, Just Now',
+        chefId: state.liveOrder.chefId,
+        kitchenName: state.liveOrder.kitchenName,
+        itemsText: state.liveOrder.itemsText,
+        total: state.liveOrder.total,
+        rating: stars,
+      });
+
+      state.liveOrder = null;
+      if (state.stageTimer) clearInterval(state.stageTimer);
+
+      document.getElementById('header-live-order-btn').classList.add('hidden');
+      document.getElementById('header-live-order-btn').classList.remove('flex');
+      document.getElementById('nav-orders-dot').classList.add('hidden');
+
+      renderOrdersTab();
+      showToast(`Thank you! Rated ${stars}★ for homemade quality.`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. PROFILE ALLERGEN CHIP TOGGLE & TOAST HELPER
+    // -------------------------------------------------------------------------
+    function toggleAllergenPref(btn) {
+      const active = btn.classList.contains('border-forest');
+      if (active) {
+        btn.classList.remove('border-forest', 'bg-forest-light', 'text-forest');
+        btn.classList.add('border-cream-border', 'bg-cream', 'text-stone-600');
+        btn.textContent = btn.textContent.replace('✓ ', '');
+      } else {
+        btn.classList.add('border-forest', 'bg-forest-light', 'text-forest');
+        btn.classList.remove('border-cream-border', 'bg-cream', 'text-stone-600');
+        btn.textContent = '✓ ' + btn.textContent;
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const text = document.getElementById('toast-text');
+      text.textContent = msg;
+
+      container.classList.remove('opacity-0');
+      container.classList.add('opacity-100');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        container.classList.remove('opacity-100');
+        container.classList.add('opacity-0');
+      }, 2400);
+    }
+  </script>
+</body>
+</html>
