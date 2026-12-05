@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yellow Tiffin — Operations &amp; Trust Admin Dashboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome 6.5.1 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              DEFAULT: '#FDFBF7',
+              warm: '#F7F3EA',
+              border: '#EAE2D3',
+            },
+            forest: {
+              DEFAULT: '#1A3628',
+              mid: '#264E3A',
+              light: '#E8F3EC',
+              accent: '#2E7D52',
+            },
+            turmeric: {
+              DEFAULT: '#F4B41A',
+              dark: '#DC9E0D',
+              light: '#FEF6DF',
+              deep: '#5E4200',
+            },
+            terracotta: {
+              DEFAULT: '#D95338',
+              light: '#FCECE8',
+            },
+            charcoal: '#1C211E',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .module-fade {
+      animation: fadeSlide 0.2s ease-out;
+    }
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    input[type='range'] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type='range']::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #EAE2D3;
+    }
+    input[type='range']::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      background-color: #1A3628;
+      border: 3px solid #F4B41A;
+      height: 20px;
+      width: 20px;
+      border-radius: 999px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+    }
+  </style>
+</head>
+<body class="bg-cream text-charcoal font-sans antialiased min-h-screen flex flex-col selection:bg-turmeric selection:text-forest">
+
+  <!-- ======================================================================= -->
+  <!-- TOP OPERATIONS HEADER & MODULE NAVIGATION                               -->
+  <!-- ======================================================================= -->
+  <header class="bg-forest text-white sticky top-0 z-30 shadow-md border-b border-forest-mid">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Top Row: Brand Identity, Status Pill & Ecosystem Quick Links -->
+      <div class="py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-turmeric text-forest flex items-center justify-center text-xl font-extrabold shadow-xs shrink-0">
+            🍱
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-white">YELLOW TIFFIN</span>
+              <span class="bg-white/15 text-turmeric text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border border-turmeric/30">
+                Operations &amp; Trust Admin
+              </span>
+            </div>
+            <p class="text-[11px] text-emerald-200/90 italic">Homemade hits different. • Delhi Marketplace Governance</p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Live Ops Pill + Ecosystem Switcher -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="inline-flex items-center gap-2 bg-forest-mid border border-emerald-400/25 px-3 py-1.5 rounded-full text-xs font-bold text-emerald-100">
+            <span class="w-2 h-2 rounded-full bg-turmeric animate-ping"></span>
+            <span>Delhi Pilot Cluster • Live Ops</span>
+          </div>
+
+          <!-- Quick Links to Customer & Chef Prototypes -->
+          <div class="hidden md:flex items-center gap-1.5 bg-black/20 p-1 rounded-xl border border-white/10 text-[11px] font-bold">
+            <a href="index.html" class="px-2.5 py-1 rounded-lg text-stone-300 hover:text-white hover:bg-white/10 transition">
+              Customer App ↗
+            </a>
+            <a href="chef.html" class="px-2.5 py-1 rounded-lg text-stone-300 hover:text-white hover:bg-white/10 transition">
+              Chef Portal ↗
+            </a>
+            <span class="px-2.5 py-1 rounded-lg bg-turmeric text-forest font-extrabold">
+              Admin Ops
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: 5 Admin Module Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2.5 text-xs font-bold">
+        <button
+          onclick="switchAdminModule('overview')"
+          id="tab-overview"
+          class="admin-tab flex items-center gap-2 px-3.5 py-2 rounded-xl bg-turmeric text-forest font-extrabold shrink-0 transition"
+        >
+          <i class="fa-solid fa-chart-line"></i>
+          <span>1. Pilot Overview &amp; KPIs</span>
+        </button>
+
+        <button
+          onclick="switchAdminModule('onboarding')"
+          id="tab-onboarding"
+          class="admin-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-emerald-100 hover:bg-white/10 shrink-0 transition"
+        >
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>2. Chef Onboarding &amp; FSSAI Queue</span>
+          <span id="badge-pending-chefs" class="bg-terracotta text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">3</span>
+        </button>
+
+        <button
+          onclick="switchAdminModule('orders')"
+          id="tab-orders"
+          class="admin-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-emerald-100 hover:bg-white/10 shrink-0 transition"
+        >
+          <i class="fa-solid fa-box-open"></i>
+          <span>3. Live Orders, OTP &amp; Protection</span>
+          <span id="badge-flagged-cases" class="bg-turmeric text-forest text-[10px] font-extrabold px-2 py-0.5 rounded-full">2</span>
+        </button>
+
+        <button
+          onclick="switchAdminModule('clusters')"
+          id="tab-clusters"
+          class="admin-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-emerald-100 hover:bg-white/10 shrink-0 transition"
+        >
+          <i class="fa-solid fa-map-location-dot"></i>
+          <span>4. Delhi Clusters &amp; Radius</span>
+        </button>
+
+        <button
+          onclick="switchAdminModule('economics')"
+          id="tab-economics"
+          class="admin-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-emerald-100 hover:bg-white/10 shrink-0 transition"
+        >
+          <i class="fa-solid fa-calculator"></i>
+          <span>5. Commissions &amp; Unit Economics</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN WORKSPACE CONTAINER                                                -->
+  <!-- ======================================================================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 1: PILOT OVERVIEW & KPIs                                       -->
+    <!-- ===================================================================== -->
+    <section id="module-overview" class="space-y-6 module-fade">
+      <!-- Top Action Banner -->
+      <div class="bg-white rounded-3xl p-5 border border-cream-border shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-forest-accent block">Delhi Neighbourhood Launch • Phase 1 Pilot</span>
+          <h1 class="font-display text-xl sm:text-2xl font-extrabold text-forest mt-0.5">Pilot Health &amp; Marketplace Benchmarks</h1>
+          <p class="text-xs text-stone-500 mt-1">Tracking pitch-deck validation targets: 15–20 verified chefs, 100–200 early customers &amp; 30–50 daily orders.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            onclick="simulateLivePilotOrder()"
+            class="bg-turmeric hover:bg-turmeric-dark active:scale-95 text-forest font-display font-extrabold text-xs px-4 py-3 rounded-2xl shadow-sm flex items-center gap-2 transition"
+          >
+            <i class="fa-solid fa-bolt text-terracotta"></i>
+            Simulate Live Pilot Order
+          </button>
+        </div>
+      </div>
+
+      <!-- 6 Pilot KPI Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- KPI 1: Active Verified Chefs -->
+        <div class="bg-white rounded-3xl p-5 border border-cream-border shadow-2xs space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-stone-500">Active Verified Chefs</span>
+            <span class="w-9 h-9 rounded-xl bg-forest-light text-forest flex items-center justify-center text-sm">👩‍🍳</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpi-active-chefs" class="font-display text-3xl font-extrabold text-forest">18</span>
+            <span class="text-xs font-bold text-stone-400">/ 20 Pilot Target</span>
+          </div>
+          <div class="w-full h-2 bg-cream-warm rounded-full overflow-hidden">
+            <div id="kpi-chefs-bar" class="h-full bg-forest rounded-full transition-all" style="width: 90%"></div>
+          </div>
+          <p class="text-[11px] text-forest-accent font-semibold">100% FSSAI &amp; home-kitchen screened</p>
+        </div>
+
+        <!-- KPI 2: Early Pilot Customers -->
+        <div class="bg-white rounded-3xl p-5 border border-cream-border shadow-2xs space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-stone-500">Early Pilot Customers</span>
+            <span class="w-9 h-9 rounded-xl bg-turmeric-light text-turmeric-deep flex items-center justify-center text-sm">🏠</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpi-customers" class="font-display text-3xl font-extrabold text-forest">164</span>
+            <span class="text-xs font-bold text-stone-400">/ 200 Target</span>
+          </div>
+          <div class="w-full h-2 bg-cream-warm rounded-full overflow-hidden">
+            <div id="kpi-customers-bar" class="h-full bg-turmeric rounded-full transition-all" style="width: 82%"></div>
+          </div>
+          <p class="text-[11px] text-stone-500 font-semibold">+14 new Delhi households onboarded this week</p>
+        </div>
+
+        <!-- KPI 3: Daily Orders -->
+        <div class="bg-white rounded-3xl p-5 border border-cream-border shadow-2xs space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-stone-500">Daily Orders (Today)</span>
+            <span class="w-9 h-9 rounded-xl bg-terracotta-light text-terracotta flex items-center justify-center text-sm">🍱</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpi-daily-orders" class="font-display text-3xl font-extrabold text-forest">38</span>
+            <span class="text-xs font-bold text-stone-400">/ 30–50 Stretch Goal</span>
+          </div>
+          <div class="w-full h-2 bg-cream-warm rounded-full overflow-hidden">
+            <div id="kpi-orders-bar" class="h-full bg-terracotta rounded-full transition-all" style="width: 76%"></div>
+          </div>
+          <p id="kpi-gmv-sub" class="text-[11px] text-forest-accent font-semibold">Today's GMV: ₹7,030 • Ahead of 30/day baseline</p>
+        </div>
+
+        <!-- KPI 4: Repeat Order Rate -->
+        <div class="bg-white rounded-3xl p-5 border border-cream-border shadow-2xs space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-stone-500">Repeat Order Rate</span>
+            <span class="bg-forest-light text-forest text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">+6.2% WoW</span>
+          </div>
+          <div class="font-display text-3xl font-extrabold text-forest">62%</div>
+          <p class="text-[11px] text-stone-500">34% of repeat users are on 5-Day Trial Tiffins</p>
+        </div>
+
+        <!-- KPI 5: OTP Order Completion -->
+        <div class="bg-white rounded-3xl p-5 border border-cream-border shadow-2xs space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-stone-500">OTP Order Completion</span>
+            <span class="bg-forest-light text-forest text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">High Trust</span>
+          </div>
+          <div class="font-display text-3xl font-extrabold text-forest">98.4%</div>
+          <p class="text-[11px] text-stone-500">Verified 4-digit doorstep OTP handover rate</p>
+        </div>
+
+        <!-- KPI 6: Net Contribution / Order -->
+        <div class="bg-forest text-white rounded-3xl p-5 shadow-sm space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-200">Net Contribution / Order</span>
+            <span class="bg-turmeric text-forest text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">Unit Positive</span>
+          </div>
+          <div id="kpi-contribution" class="font-display text-3xl font-extrabold text-turmeric">₹34</div>
+          <p class="text-[11px] text-emerald-100/90">Chef self-delivery eliminates third-party rider burn</p>
+        </div>
+      </div>
+
+      <!-- Bottom Split: Delhi Cluster Status Cards + Live Activity Feed -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left 7 Cols: Delhi Neighbourhood Cluster Status -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-5 border border-cream-border shadow-2xs space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-display text-base font-extrabold text-forest">Delhi Neighbourhood Cluster Status</h2>
+              <p class="text-xs text-stone-500">Quick-toggle live order intake per pilot locality</p>
+            </div>
+            <button onclick="switchAdminModule('clusters')" class="text-xs font-extrabold text-terracotta hover:underline">
+              Configure Radius →
+            </button>
+          </div>
+
+          <div id="overview-clusters-list" class="space-y-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Real-Time Ops Activity Stream -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 border border-cream-border shadow-2xs flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="font-display text-base font-extrabold text-forest">Live Ops Activity Feed</h2>
+              <p class="text-xs text-stone-500">Real-time orders, OTP handovers &amp; verifications</p>
+            </div>
+            <span class="w-2.5 h-2.5 rounded-full bg-forest-accent animate-pulse"></span>
+          </div>
+
+          <div id="live-activity-feed" class="space-y-3 overflow-y-auto max-h-[340px] pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 2: CHEF ONBOARDING & FSSAI VERIFICATION QUEUE                  -->
+    <!-- ===================================================================== -->
+    <section id="module-onboarding" class="hidden space-y-6 module-fade">
+      <div class="bg-white rounded-3xl p-5 border border-cream-border shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-terracotta block">Supply-Side Trust Gate</span>
+          <h1 class="font-display text-xl font-extrabold text-forest">Chef Onboarding &amp; FSSAI Verification Queue</h1>
+          <p class="text-xs text-stone-500 mt-0.5">Trust principle: list only home chefs who complete all 5 mandatory onboarding checks.</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-bold">
+          <span class="bg-turmeric-light text-turmeric-deep px-3 py-1.5 rounded-xl border border-turmeric/40">
+            <span id="pending-queue-count">3</span> Pending Review
+          </span>
+          <span class="bg-forest-light text-forest px-3 py-1.5 rounded-xl">
+            <span id="approved-chefs-count">18</span> Published
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left 5 Cols: Pending Home Chef Applicants List -->
+        <div class="lg:col-span-5 space-y-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-stone-400 px-1">Pending Home-Chef Applicants</h2>
+          <div id="pending-applicants-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Right 7 Cols: 5-Point Trust Inspector Panel -->
+        <div class="lg:col-span-7">
+          <div id="chef-inspector-panel" class="bg-white rounded-3xl p-5 sm:p-6 border border-cream-border shadow-2xs space-y-5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 3: LIVE ORDERS, OTP AUDITS & CUSTOMER PROTECTION               -->
+    <!-- ===================================================================== -->
+    <section id="module-orders" class="hidden space-y-6 module-fade">
+      <!-- Flagged Customer Protection / Support Cases -->
+      <div class="bg-white rounded-3xl p-5 border border-cream-border shadow-2xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-terracotta block">Customer Protection &amp; Dispute Resolution</span>
+            <h2 class="font-display text-lg font-extrabold text-forest">Flagged Orders &amp; Instant Resolution Queue</h2>
+          </div>
+          <span id="open-disputes-pill" class="bg-terracotta-light text-terracotta text-xs font-extrabold px-3 py-1 rounded-full">
+            2 Active Cases
+          </span>
+        </div>
+
+        <div id="customer-protection-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Live Orders & Doorstep OTP Audit Table -->
+      <div class="bg-white rounded-3xl p-5 border border-cream-border shadow-2xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-lg font-extrabold text-forest">Live Tiffin Orders &amp; Doorstep OTP Audit Log</h2>
+            <p class="text-xs text-stone-500">Every order tracks allergen disclosure verification and 4-digit OTP handover</p>
+          </div>
+
+          <!-- Status Filter Pills -->
+          <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+            <button onclick="filterAdminOrders('all')" id="order-filter-all" class="order-filter-btn px-3 py-1.5 rounded-xl bg-forest text-white">All Orders</button>
+            <button onclick="filterAdminOrders('Preparing')" id="order-filter-Preparing" class="order-filter-btn px-3 py-1.5 rounded-xl bg-cream-warm text-stone-600 hover:text-forest">Preparing</button>
+            <button onclick="filterAdminOrders('Out for Delivery')" id="order-filter-Out for Delivery" class="order-filter-btn px-3 py-1.5 rounded-xl bg-cream-warm text-stone-600 hover:text-forest">Out for Delivery</button>
+            <button onclick="filterAdminOrders('OTP Verified')" id="order-filter-OTP Verified" class="order-filter-btn px-3 py-1.5 rounded-xl bg-cream-warm text-stone-600 hover:text-forest">OTP Verified</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-cream-border text-[11px] font-extrabold uppercase tracking-wider text-stone-400">
+                <th class="py-3 px-3">Order ID</th>
+                <th class="py-3 px-3">Customer &amp; Cluster</th>
+                <th class="py-3 px-3">Home Chef</th>
+                <th class="py-3 px-3">Meal Plan</th>
+                <th class="py-3 px-3">Allergen Audit</th>
+                <th class="py-3 px-3">4-Digit OTP</th>
+                <th class="py-3 px-3">Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-orders-tbody" class="divide-y divide-cream-border text-xs">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 4: DELHI CLUSTERS & RADIUS GOVERNANCE                          -->
+    <!-- ===================================================================== -->
+    <section id="module-clusters" class="hidden space-y-6 module-fade">
+      <div class="bg-white rounded-3xl p-5 border border-cream-border shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-forest-accent block">Hyperlocal Expansion Playbook</span>
+          <h1 class="font-display text-xl font-extrabold text-forest">Delhi Neighbourhood Clusters &amp; Radius Caps</h1>
+          <p class="text-xs text-stone-500 mt-0.5">Launch small, prove repeat retention &amp; delivery reliability, then unlock adjacent clusters.</p>
+        </div>
+
+        <button
+          onclick="openNewClusterModal()"
+          class="bg-forest hover:bg-forest-mid text-white font-display font-extrabold text-xs px-4 py-3 rounded-2xl shadow-sm flex items-center gap-2 shrink-0 transition"
+        >
+          <i class="fa-solid fa-plus"></i> Launch New Delhi Cluster
+        </button>
+      </div>
+
+      <div id="clusters-governance-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 5: COMMISSION & UNIT ECONOMICS CONFIGURATOR                    -->
+    <!-- ===================================================================== -->
+    <section id="module-economics" class="hidden space-y-6 module-fade">
+      <div class="bg-white rounded-3xl p-5 border border-cream-border shadow-2xs">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-turmeric-deep block">Marketplace Monetization &amp; Margin Model</span>
+        <h1 class="font-display text-xl font-extrabold text-forest mt-0.5">Commission &amp; Unit Economics Configurator</h1>
+        <p class="text-xs text-stone-500 mt-0.5">Test take-rates, hygiene/tech fees, and per-order net contribution across single tiffins and 5-day trial packs.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left 6 Cols: Interactive Sliders & Controls -->
+        <div class="lg:col-span-6 bg-white rounded-3xl p-6 border border-cream-border shadow-2xs space-y-5">
+          <h2 class="font-display text-base font-extrabold text-forest border-b border-cream-border pb-3">Platform Fee &amp; Order Parameters</h2>
+
+          <!-- Single Tiffin Commission % -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs font-extrabold">
+              <span class="text-charcoal">Single Tiffin Commission Rate</span>
+              <span id="econ-single-comm-val" class="bg-forest text-white px-2.5 py-0.5 rounded-lg">15%</span>
+            </div>
+            <input id="econ-single-comm" type="range" min="8" max="25" step="1" value="15" oninput="recalculateEconomics()" class="w-full" />
+            <div class="flex justify-between text-[10px] text-stone-400 font-semibold">
+              <span>8% (Launch Promo)</span>
+              <span>15% (Standard)</span>
+              <span>25%</span>
+            </div>
+          </div>
+
+          <!-- 5-Day Trial Pack Commission % -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs font-extrabold">
+              <span class="text-charcoal">5-Day Trial / Subscription Commission Rate</span>
+              <span id="econ-sub-comm-val" class="bg-forest text-white px-2.5 py-0.5 rounded-lg">12%</span>
+            </div>
+            <input id="econ-sub-comm" type="range" min="5" max="20" step="1" value="12" oninput="recalculateEconomics()" class="w-full" />
+            <div class="flex justify-between text-[10px] text-stone-400 font-semibold">
+              <span>5%</span>
+              <span>12% (Retention Incentive)</span>
+              <span>20%</span>
+            </div>
+          </div>
+
+          <!-- Platform Hygiene & Tech Fee (₹) -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs font-extrabold">
+              <span class="text-charcoal">Customer Hygiene, OTP &amp; Tech Fee (per order)</span>
+              <span id="econ-tech-fee-val" class="bg-turmeric-light text-turmeric-deep px-2.5 py-0.5 rounded-lg">₹12</span>
+            </div>
+            <input id="econ-tech-fee" type="range" min="0" max="30" step="2" value="12" oninput="recalculateEconomics()" class="w-full" />
+          </div>
+
+          <!-- Average Order Value (₹) -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs font-extrabold">
+              <span class="text-charcoal">Average Tiffin Order Value (AOV)</span>
+              <span id="econ-aov-val" class="bg-turmeric-light text-turmeric-deep px-2.5 py-0.5 rounded-lg">₹185</span>
+            </div>
+            <input id="econ-aov" type="range" min="120" max="450" step="5" value="185" oninput="recalculateEconomics()" class="w-full" />
+          </div>
+
+          <!-- Payment Gateway + SMS/OTP Cost (₹) -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs font-extrabold">
+              <span class="text-charcoal">Payment Gateway (2%) + OTP/Support Cost</span>
+              <span id="econ-ops-cost-val" class="bg-terracotta-light text-terracotta px-2.5 py-0.5 rounded-lg">₹6</span>
+            </div>
+            <input id="econ-ops-cost" type="range" min="3" max="20" step="1" value="6" oninput="recalculateEconomics()" class="w-full" />
+          </div>
+
+          <div class="pt-2">
+            <button
+              onclick="publishCommissionConfig()"
+              class="w-full bg-turmeric hover:bg-turmeric-dark text-forest font-display font-extrabold text-xs py-3.5 rounded-2xl shadow-sm transition"
+            >
+              Save &amp; Apply Marketplace Commission Rules
+            </button>
+          </div>
+        </div>
+
+        <!-- Right 6 Cols: Live Per-Order Breakdown & Monthly Pilot Projection -->
+        <div class="lg:col-span-6 space-y-4">
+          <!-- Single Order Unit Economics Card -->
+          <div class="bg-forest text-white rounded-3xl p-6 shadow-md space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-turmeric block">Real-Time Simulation</span>
+                <h3 class="font-display text-lg font-extrabold">Single Tiffin Unit Economics</h3>
+              </div>
+              <span class="bg-white/10 text-emerald-100 text-xs font-bold px-3 py-1 rounded-xl">Chef-Delivered (₹0 Rider Burn)</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 pt-1">
+              <div class="bg-white/10 rounded-2xl p-3.5">
+                <span class="text-[10px] text-emerald-200 uppercase font-bold block">Chef Net Payout</span>
+                <span id="out-chef-payout" class="font-display text-xl font-extrabold text-white mt-1 block">₹157.25</span>
+                <span id="out-chef-share-pct" class="text-[10px] text-emerald-200">85% of meal price</span>
+              </div>
+
+              <div class="bg-white/10 rounded-2xl p-3.5">
+                <span class="text-[10px] text-emerald-200 uppercase font-bold block">Gross Platform Rev</span>
+                <span id="out-gross-rev" class="font-display text-xl font-extrabold text-turmeric mt-1 block">₹39.75</span>
+                <span class="text-[10px] text-emerald-200">Comm + Tech Fee</span>
+              </div>
+
+              <div class="bg-turmeric text-forest rounded-2xl p-3.5">
+                <span class="text-[10px] uppercase font-extrabold block">Net Contribution</span>
+                <span id="out-net-margin" class="font-display text-xl font-extrabold mt-1 block">₹33.75</span>
+                <span id="out-margin-pct" class="text-[10px] font-bold">18.2% take margin</span>
+              </div>
+            </div>
+
+            <!-- Visual Split Bar -->
+            <div class="space-y-1.5 pt-2">
+              <div class="flex justify-between text-[11px] font-bold text-emerald-100">
+                <span>Chef Share vs. Platform Contribution</span>
+                <span id="out-sub-comparison">5-Day Pack Contribution: ₹148.00 / pack</span>
+              </div>
+              <div class="w-full h-3 bg-white/15 rounded-full overflow-hidden flex">
+                <div id="econ-bar-chef" class="bg-emerald-400 h-full transition-all" style="width: 80%"></div>
+                <div id="econ-bar-platform" class="bg-turmeric h-full transition-all" style="width: 20%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pilot Scale Projection Card (at 40 Orders/Day Stretch Goal) -->
+          <div class="bg-white rounded-3xl p-5 border border-cream-border shadow-2xs space-y-3">
+            <h3 class="font-display text-sm font-extrabold text-forest">Pilot Cluster Run-Rate Projection (at 40 Orders/Day)</h3>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="bg-cream-warm p-3.5 rounded-2xl border border-cream-border">
+                <span class="text-[10px] font-bold uppercase text-stone-400 block">Monthly GMV (30 Days)</span>
+                <span id="proj-monthly-gmv" class="font-display text-lg font-extrabold text-forest mt-0.5 block">₹2,22,000</span>
+              </div>
+              <div class="bg-cream-warm p-3.5 rounded-2xl border border-cream-border">
+                <span class="text-[10px] font-bold uppercase text-stone-400 block">Monthly Net Contribution</span>
+                <span id="proj-monthly-net" class="font-display text-lg font-extrabold text-forest-accent mt-0.5 block">₹40,500</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: REQUEST CLARIFICATION FROM HOME CHEF APPLICANT                   -->
+  <!-- ======================================================================= -->
+  <div id="clarification-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-2xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-cream-border space-y-4 module-fade">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-base font-extrabold text-forest">Request Onboarding Clarification</h3>
+        <button onclick="closeClarificationModal()" class="w-8 h-8 rounded-full bg-cream-warm flex items-center justify-center text-stone-500 hover:text-charcoal">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+      <p id="clarification-chef-label" class="text-xs text-stone-600">
+        Send a checklist note to the home chef applicant before publishing their kitchen.
+      </p>
+      <div class="space-y-2">
+        <label class="text-[11px] font-extrabold uppercase text-stone-500 block">Select Reason / Missing Check</label>
+        <select id="clarification-reason" class="w-full bg-cream border border-cream-border rounded-xl px-3 py-2.5 text-xs font-semibold">
+          <option value="Upload clearer FoSCoS FSSAI certificate photo">Upload clearer FoSCoS FSSAI certificate photo</option>
+          <option value="Add allergen tags (dairy/nuts/gluten) to all dishes">Add allergen tags (dairy/nuts/gluten) to all dishes</option>
+          <option value="Confirm kitchen ventilation & clean prep counter photos">Confirm kitchen ventilation &amp; clean prep counter photos</option>
+          <option value="Verify exact delivery radius & lunch/dinner slot timings">Verify exact delivery radius &amp; lunch/dinner slot timings</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-[11px] font-extrabold uppercase text-stone-500 block mb-1">Additional Ops Note</label>
+        <textarea id="clarification-note" rows="3" placeholder="e.g., Please upload valid FSSAI renewal receipt..." class="w-full bg-cream border border-cream-border rounded-xl p-3 text-xs focus:outline-none focus:border-forest"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeClarificationModal()" class="px-4 py-2.5 rounded-xl border border-cream-border text-xs font-bold text-stone-600">Cancel</button>
+        <button onclick="submitClarificationRequest()" class="px-4 py-2.5 rounded-xl bg-terracotta text-white text-xs font-extrabold hover:opacity-95">
+          Send Clarification Request
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: LAUNCH NEW DELHI CLUSTER                                         -->
+  <!-- ======================================================================= -->
+  <div id="new-cluster-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-2xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-cream-border space-y-4 module-fade">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-base font-extrabold text-forest">Launch New Delhi Neighbourhood Cluster</h3>
+        <button onclick="closeNewClusterModal()" class="w-8 h-8 rounded-full bg-cream-warm flex items-center justify-center text-stone-500">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleCreateDelhiCluster(event)" class="space-y-3.5">
+        <div>
+          <label class="text-[11px] font-extrabold uppercase text-stone-500 block mb-1">Delhi Locality / Cluster Name *</label>
+          <input id="new-cluster-name" type="text" required placeholder="e.g., Dwarka Sector 6 or Saket" class="w-full bg-cream border border-cream-border rounded-xl px-3 py-2.5 text-xs font-semibold" />
+        </div>
+        <div>
+          <label class="text-[11px] font-extrabold uppercase text-stone-500 block mb-1">Zone *</label>
+          <select id="new-cluster-zone" class="w-full bg-cream border border-cream-border rounded-xl px-3 py-2.5 text-xs font-semibold">
+            <option value="South Delhi">South Delhi</option>
+            <option value="North Delhi">North Delhi</option>
+            <option value="North West Delhi">North West Delhi</option>
+            <option value="South West Delhi">South West Delhi</option>
+            <option value="East Delhi">East Delhi</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] font-extrabold uppercase text-stone-500 block mb-1">Max Delivery Radius (km)</label>
+            <input id="new-cluster-radius" type="number" min="2" max="6" step="0.5" value="3.5" class="w-full bg-cream border border-cream-border rounded-xl px-3 py-2.5 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="text-[11px] font-extrabold uppercase text-stone-500 block mb-1">Max Active Chefs Cap</label>
+            <input id="new-cluster-cap" type="number" min="5" max="40" value="20" class="w-full bg-cream border border-cream-border rounded-xl px-3 py-2.5 text-xs font-semibold" />
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-forest hover:bg-forest-mid text-white font-display font-extrabold text-xs py-3 rounded-2xl shadow-sm">
+          Activate Delhi Pilot Cluster
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- TOAST NOTIFICATION                                                      -->
+  <!-- ======================================================================= -->
+  <div id="admin-toast" class="pointer-events-none opacity-0 transition-opacity duration-200 fixed bottom-6 right-6 z-50">
+    <div id="admin-toast-text" class="bg-forest text-turmeric text-xs font-extrabold px-5 py-3 rounded-2xl shadow-xl border border-turmeric/30">
+      Action completed
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT ADMIN OPERATIONS LOGIC                                       -->
+  <!-- ======================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. INITIAL ADMIN STATE & DELHI PILOT DATASET
+    // -------------------------------------------------------------------------
+    const state = {
+      activeModule: 'overview',
+      kpis: {
+        activeChefs: 18,
+        targetChefs: 20,
+        customers: 164,
+        targetCustomers: 200,
+        dailyOrders: 38,
+        gmvToday: 7030,
+        contributionPerOrder: 34,
+      },
+      clusters: [
+        { id: 'c-1', name: 'Shalimar Bagh', zone: 'North Delhi', active: true, chefsCount: 6, maxChefs: 10, maxRadiusKm: 3.5, dailyOrders: 14 },
+        { id: 'c-2', name: 'Greater Kailash II', zone: 'South Delhi', active: true, chefsCount: 4, maxChefs: 8, maxRadiusKm: 4.0, dailyOrders: 9 },
+        { id: 'c-3', name: 'Hauz Khas', zone: 'South Delhi', active: true, chefsCount: 3, maxChefs: 8, maxRadiusKm: 3.5, dailyOrders: 7 },
+        { id: 'c-4', name: 'Rohini Sector 9', zone: 'North West Delhi', active: true, chefsCount: 3, maxChefs: 8, maxRadiusKm: 4.5, dailyOrders: 5 },
+        { id: 'c-5', name: 'Lajpat Nagar IV', zone: 'South Delhi', active: true, chefsCount: 2, maxChefs: 6, maxRadiusKm: 3.0, dailyOrders: 3 },
+      ],
+      pendingChefs: [
+        {
+          id: 'app-101',
+          chefName: 'Meenakshi Sharma',
+          kitchenName: "Meenakshi's Ghar Ka Swad",
+          cluster: 'Shalimar Bagh, North Delhi',
+          address: 'House 74, Block BW, Poorvi Shalimar Bagh, Delhi 110088',
+          phone: '+91 98104-77210',
+          fssaiNumber: '23326008004912',
+          fssaiType: 'FoSCoS Basic Registration (Valid till Aug 2029)',
+          specialties: 'Ghar Ki Phulka Thali, Kadhi Pakora, Moong Dal Halwa',
+          proposedRadius: '3.0 km (Self-delivered)',
+          slots: 'Lunch (12:30–1:30 PM) & Dinner (8:00–9:00 PM)',
+          status: 'Ready for Final Approval',
+          checks: {
+            identity: true,
+            fssai: true,
+            kitchen: true,
+            menuAllergens: true,
+            deliverySlots: true,
+          },
+        },
+        {
+          id: 'app-102',
+          chefName: 'Gurpreet Kaur',
+          kitchenName: "Gurpreet's Punjabi Tiffin",
+          cluster: 'Rohini Sector 9, North West Delhi',
+          address: 'Flat 204, Ahimsa Vihar, Sector 9, Rohini, Delhi 110085',
+          phone: '+91 98711-39045',
+          fssaiNumber: '23326008005388',
+          fssaiType: 'FoSCoS Basic Registration (Valid till Nov 2028)',
+          specialties: 'Amritsari Rajma Chawal, Sarson Da Saag, Multigrain Rotis',
+          proposedRadius: '4.0 km (Self-delivered)',
+          slots: 'Lunch (1:00–2:00 PM) & Dinner (7:30–8:30 PM)',
+          status: '1 Check Pending',
+          checks: {
+            identity: true,
+            fssai: true,
+            kitchen: true,
+            menuAllergens: false,
+            deliverySlots: true,
+          },
+        },
+        {
+          id: 'app-103',
+          chefName: 'Farida Siddiqui',
+          kitchenName: "Farida's Purani Dilli Kitchen",
+          cluster: 'Lajpat Nagar IV, South Delhi',
+          address: 'B-18, Amar Colony, Lajpat Nagar IV, New Delhi 110024',
+          phone: '+91 99102-88412',
+          fssaiNumber: '23326008006104',
+          fssaiType: 'FoSCoS State License (Valid till Jan 2029)',
+          specialties: 'Homestyle Chicken Korma, Shammi Kebab, Zafrani Pulao',
+          proposedRadius: '3.5 km (Self-delivered)',
+          slots: 'Dinner Only (7:30–9:00 PM)',
+          status: '2 Checks Pending',
+          checks: {
+            identity: true,
+            fssai: true,
+            kitchen: false,
+            menuAllergens: false,
+            deliverySlots: true,
+          },
+        },
+      ],
+      selectedApplicantId: 'app-101',
+      orderFilter: 'all',
+      liveOrders: [
+        {
+          id: 'YT-8845',
+          customer: 'Rohan Kapoor',
+          cluster: 'Shalimar Bagh',
+          chef: "Sunita Aunty's Rasoi",
+          plan: 'Single Fresh Tiffin',
+          amount: 175,
+          allergenOk: true,
+          otp: '4829',
+          status: 'Out for Delivery',
+        },
+        {
+          id: 'YT-8844',
+          customer: 'Ananya Verma',
+          cluster: 'Greater Kailash II',
+          chef: "Ananya's Bengali Kitchen",
+          plan: '5-Day Trial Pack',
+          amount: 1012,
+          allergenOk: true,
+          otp: '7310',
+          status: 'Preparing',
+        },
+        {
+          id: 'YT-8843',
+          customer: 'Siddharth Malhotra',
+          cluster: 'Hauz Khas',
+          chef: "Gurpreet Kaur's Tandoor & Tiffin",
+          plan: 'Single Fresh Tiffin',
+          amount: 245,
+          allergenOk: true,
+          otp: '9154',
+          status: 'OTP Verified',
+        },
+        {
+          id: 'YT-8842',
+          customer: 'Neha Bansal',
+          cluster: 'Shalimar Bagh',
+          chef: "Meenakshi's Dakshin Tiffin",
+          plan: 'Single Fresh Tiffin',
+          amount: 160,
+          allergenOk: true,
+          otp: '2648',
+          status: 'OTP Verified',
+        },
+        {
+          id: 'YT-8841',
+          customer: 'Vikramaditya Sen',
+          cluster: 'Rohini Sector 9',
+          chef: "Ritu's Satvik Bhojan",
+          plan: '5-Day Trial Pack',
+          amount: 765,
+          allergenOk: true,
+          otp: '6092',
+          status: 'Preparing',
+        },
+      ],
+      protectionCases: [
+        {
+          id: 'CP-209',
+          orderId: 'YT-8837',
+          customer: 'Kavita Nair (Hauz Khas)',
+          chef: "Ananya's Bengali Kitchen",
+          issue: 'Tiffin delivered 22 mins past lunch slot due to rain; food sealed & warm.',
+          orderAmount: 225,
+          resolved: false,
+          resolutionText: '',
+        },
+        {
+          id: 'CP-208',
+          orderId: 'YT-8829',
+          customer: 'Arjun Khanna (Shalimar Bagh)',
+          chef: "Sunita Aunty's Rasoi",
+          issue: 'Missing boondi raita cup in thali box; verified by chef.',
+          orderAmount: 175,
+          resolved: false,
+          resolutionText: '',
+        },
+      ],
+      activityFeed: [
+        { time: '2 mins ago', icon: '🛵', text: 'Order #YT-8845 out for delivery in Shalimar Bagh (OTP: 4829)' },
+        { time: '9 mins ago', icon: '✅', text: 'Order #YT-8843 completed via doorstep OTP verification in Hauz Khas' },
+        { time: '18 mins ago', icon: '📋', text: 'Meenakshi Sharma submitted FSSAI #23326008004912 for review' },
+        { time: '31 mins ago', icon: '🍱', text: 'Ananya Verma subscribed to 5-Day Trial Pack in Greater Kailash II' },
+      ],
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. INITIALIZATION & MODULE NAVIGATION
+    // -------------------------------------------------------------------------
+    document.addEventListener('DOMContentLoaded', () => {
+      renderOverviewModule();
+      renderOnboardingModule();
+      renderOrdersModule();
+      renderClustersModule();
+      recalculateEconomics();
+    });
+
+    function switchAdminModule(mod) {
+      state.activeModule = mod;
+      ['overview', 'onboarding', 'orders', 'clusters', 'economics'].forEach((id) => {
+        document.getElementById(`module-${id}`).classList.add('hidden');
+        const tabBtn = document.getElementById(`tab-${id}`);
+        if (id === mod) {
+          tabBtn.className =
+            'admin-tab flex items-center gap-2 px-3.5 py-2 rounded-xl bg-turmeric text-forest font-extrabold shrink-0 transition';
+        } else {
+          tabBtn.className =
+            'admin-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-emerald-100 hover:bg-white/10 shrink-0 transition';
+        }
+      });
+
+      document.getElementById(`module-${mod}`).classList.remove('hidden');
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. MODULE 1: PILOT OVERVIEW & KPIs
+    // -------------------------------------------------------------------------
+    function renderOverviewModule() {
+      const { activeChefs, targetChefs, customers, targetCustomers, dailyOrders, gmvToday, contributionPerOrder } =
+        state.kpis;
+
+      document.getElementById('kpi-active-chefs').textContent = activeChefs;
+      document.getElementById('kpi-chefs-bar').style.width = `${Math.min(100, Math.round((activeChefs / targetChefs) * 100))}%`;
+
+      document.getElementById('kpi-customers').textContent = customers;
+      document.getElementById('kpi-customers-bar').style.width = `${Math.min(100, Math.round((customers / targetCustomers) * 100))}%`;
+
+      document.getElementById('kpi-daily-orders').textContent = dailyOrders;
+      document.getElementById('kpi-orders-bar').style.width = `${Math.min(100, Math.round((dailyOrders / 50) * 100))}%`;
+      document.getElementById('kpi-gmv-sub').textContent =
+        `Today's GMV: ₹${gmvToday.toLocaleString('en-IN')} • Ahead of 30/day baseline`;
+      document.getElementById('kpi-contribution').textContent = `₹${contributionPerOrder}`;
+
+      // Render Overview Clusters
+      document.getElementById('overview-clusters-list').innerHTML = state.clusters
+        .map(
+          (c) => `
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-cream border border-cream-border">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 ${c.active ? 'bg-forest-accent' : 'bg-stone-300'}"></span>
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-forest truncate">${c.name} <span class="font-medium text-stone-400">(${c.zone})</span></p>
+                <p class="text-[11px] text-stone-500">${c.chefsCount} verified chefs • Radius cap ${c.maxRadiusKm} km • ${c.dailyOrders} orders today</p>
+              </div>
+            </div>
+            <button
+              onclick="toggleClusterStatus('${c.id}')"
+              class="text-[11px] font-extrabold px-3 py-1.5 rounded-xl border transition shrink-0 ${
+                c.active
+                  ? 'bg-forest-light text-forest border-forest/20 hover:bg-forest hover:text-white'
+                  : 'bg-stone-100 text-stone-500 border-stone-200 hover:bg-turmeric hover:text-forest'
+              }"
+            >
+              ${c.active ? 'Live • Pause' : 'Paused • Resume'}
+            </button>
+          </div>
+        `
+        )
+        .join('');
+
+      // Render Activity Feed
+      document.getElementById('live-activity-feed').innerHTML = state.activityFeed
+        .map(
+          (item) => `
+          <div class="flex items-start gap-2.5 p-2.5 rounded-2xl bg-cream-warm border border-cream-border text-xs">
+            <span class="text-base shrink-0">${item.icon}</span>
+            <div class="flex-1 min-w-0">
+              <p class="font-semibold text-charcoal leading-snug">${item.text}</p>
+              <span class="text-[10px] text-stone-400 font-medium">${item.time}</span>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function simulateLivePilotOrder() {
+      const sampleClusters = ['Shalimar Bagh', 'Greater Kailash II', 'Hauz Khas', 'Rohini Sector 9'];
+      const sampleChefs = ["Sunita Aunty's Rasoi", "Ananya's Bengali Kitchen", "Meenakshi's Dakshin Tiffin"];
+      const sampleCustomers = ['Devika Kapoor', 'Manish Arora', 'Tanya Sethi', 'Harshvardhan Jain'];
+
+      const cluster = sampleClusters[Math.floor(Math.random() * sampleClusters.length)];
+      const chef = sampleChefs[Math.floor(Math.random() * sampleChefs.length)];
+      const customer = sampleCustomers[Math.floor(Math.random() * sampleCustomers.length)];
+      const orderId = `YT-${Math.floor(8846 + Math.random() * 140)}`;
+      const otp = String(Math.floor(1000 + Math.random() * 9000));
+      const amount = 185;
+
+      state.kpis.dailyOrders += 1;
+      state.kpis.gmvToday += amount;
+
+      const targetCluster = state.clusters.find((c) => c.name === cluster);
+      if (targetCluster) targetCluster.dailyOrders += 1;
+
+      state.liveOrders.unshift({
+        id: orderId,
+        customer,
+        cluster,
+        chef,
+        plan: 'Single Fresh Tiffin',
+        amount,
+        allergenOk: true,
+        otp,
+        status: 'Preparing',
+      });
+
+      state.activityFeed.unshift({
+        time: 'Just now',
+        icon: '🔔',
+        text: `New order #${orderId} placed by ${customer} (${cluster}) with ${chef} • OTP ${otp}`,
+      });
+
+      renderOverviewModule();
+      renderOrdersModule();
+      showAdminToast(`Live order #${orderId} simulated in ${cluster} (+₹${amount} GMV)!`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. MODULE 2: CHEF ONBOARDING & FSSAI VERIFICATION QUEUE
+    // -------------------------------------------------------------------------
+    function renderOnboardingModule() {
+      document.getElementById('badge-pending-chefs').textContent = state.pendingChefs.length;
+      document.getElementById('pending-queue-count').textContent = state.pendingChefs.length;
+      document.getElementById('approved-chefs-count').textContent = state.kpis.activeChefs;
+
+      const listEl = document.getElementById('pending-applicants-list');
+      const inspectorEl = document.getElementById('chef-inspector-panel');
+
+      if (state.pendingChefs.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-3xl p-6 text-center border border-cream-border text-xs text-stone-500">
+            All pending Delhi home-chef applications have been reviewed!
+          </div>
+        `;
+        inspectorEl.innerHTML = `
+          <div class="py-12 text-center space-y-2">
+            <div class="text-4xl">✅</div>
+            <h3 class="font-display text-base font-extrabold text-forest">Verification Queue Clear</h3>
+            <p class="text-xs text-stone-500">All verified home chefs are now live in their Delhi pilot clusters.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (!state.pendingChefs.some((c) => c.id === state.selectedApplicantId)) {
+        state.selectedApplicantId = state.pendingChefs[0].id;
+      }
+
+      listEl.innerHTML = state.pendingChefs
+        .map((app) => {
+          const isSelected = app.id === state.selectedApplicantId;
+          const passedCount = Object.values(app.checks).filter(Boolean).length;
+          return `
+            <button
+              onclick="selectApplicant('${app.id}')"
+              class="w-full text-left p-4 rounded-3xl border transition ${
+                isSelected
+                  ? 'bg-white border-forest ring-2 ring-turmeric shadow-sm'
+                  : 'bg-white border-cream-border hover:border-turmeric'
+              }"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta">${app.cluster}</span>
+                  <h3 class="font-display text-sm font-extrabold text-forest mt-0.5">${app.kitchenName}</h3>
+                  <p class="text-xs text-stone-600">Chef: ${app.chefName}</p>
+                </div>
+                <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full ${
+                  passedCount === 5 ? 'bg-forest-light text-forest' : 'bg-turmeric-light text-turmeric-deep'
+                }">
+                  ${passedCount}/5 Checks
+                </span>
+              </div>
+              <p class="text-[11px] text-stone-400 mt-2 truncate">FSSAI: ${app.fssaiNumber}</p>
+            </button>
+          `;
+        })
+        .join('');
+
+      const selected = state.pendingChefs.find((c) => c.id === state.selectedApplicantId);
+      if (!selected) return;
+
+      const checkDefinitions = [
+        { key: 'identity', title: '1. Identity & Contact Information Verified', desc: `Aadhaar KYC & phone (${selected.phone}) matched with residential address` },
+        { key: 'fssai', title: '2. Applicable FSSAI Registration / Licence Verified', desc: `${selected.fssaiType} • Reg #${selected.fssaiNumber}` },
+        { key: 'kitchen', title: '3. Kitchen Hygiene & Food-Safety Details Checked', desc: 'Clean prep counter, RO water, covered spice storage & ventilation photos verified' },
+        { key: 'menuAllergens', title: '4. Menu Accuracy & Allergen Disclosures Verified', desc: 'Portion weights (g) and dairy/gluten/nut tags audited on every dish' },
+        { key: 'deliverySlots', title: '5. Delivery Coverage & Operating Hours Confirmed', desc: `${selected.proposedRadius} • ${selected.slots}` },
+      ];
+
+      const allPassed = Object.values(selected.checks).every(Boolean);
+
+      inspectorEl.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-cream-border pb-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 bg-forest-light text-forest text-[10px] font-extrabold px-2.5 py-0.5 rounded-full mb-1">
+              <i class="fa-solid fa-file-shield"></i> FoSCoS FSSAI #${selected.fssaiNumber}
+            </span>
+            <h2 class="font-display text-lg font-extrabold text-forest">${selected.kitchenName}</h2>
+            <p class="text-xs text-stone-600">Applicant: <strong>${selected.chefName}</strong> • ${selected.address}</p>
+          </div>
+        </div>
+
+        <div class="bg-cream-warm rounded-2xl p-3.5 border border-cream-border text-xs space-y-1">
+          <p><strong class="text-forest">Signature Menu:</strong> ${selected.specialties}</p>
+          <p><strong class="text-forest">Service Radius &amp; Slots:</strong> ${selected.proposedRadius} • ${selected.slots}</p>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">5 Mandatory Yellow Tiffin Trust Checks</h3>
+            <span class="text-[11px] font-bold text-stone-400">Click any check to toggle verification</span>
+          </div>
+
+          ${checkDefinitions
+            .map((chk) => {
+              const checked = selected.checks[chk.key];
+              return `
+                <label
+                  onclick="toggleApplicantCheck('${selected.id}', '${chk.key}')"
+                  class="flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition ${
+                    checked ? 'bg-forest-light/60 border-forest/30' : 'bg-cream border-cream-border hover:border-turmeric'
+                  }"
+                >
+                  <input type="checkbox" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-forest pointer-events-none" />
+                  <div class="flex-1">
+                    <p class="text-xs font-extrabold text-charcoal">${chk.title}</p>
+                    <p class="text-[11px] text-stone-500 mt-0.5">${chk.desc}</p>
+                  </div>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${
+                    checked ? 'bg-forest text-white' : 'bg-stone-200 text-stone-600'
+                  }">
+                    ${checked ? 'Verified' : 'Pending'}
+                  </span>
+                </label>
+              `;
+            })
+            .join('')}
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-cream-border">
+          <button
+            onclick="openClarificationModal('${selected.id}')"
+            class="px-4 py-3 rounded-2xl border border-terracotta/40 text-terracotta hover:bg-terracotta-light text-xs font-extrabold transition"
+          >
+            Request Clarification
+          </button>
+
+          <button
+            onclick="approveAndPublishChef('${selected.id}')"
+            class="px-5 py-3 rounded-2xl font-display font-extrabold text-xs shadow-sm transition flex items-center gap-2 ${
+              allPassed
+                ? 'bg-forest hover:bg-forest-mid text-turmeric'
+                : 'bg-stone-200 text-stone-500 cursor-not-allowed'
+            }"
+          >
+            <i class="fa-solid fa-circle-check"></i>
+            Approve &amp; Publish Chef to Delhi Cluster
+          </button>
+        </div>
+      `;
+    }
+
+    function selectApplicant(appId) {
+      state.selectedApplicantId = appId;
+      renderOnboardingModule();
+    }
+
+    function toggleApplicantCheck(appId, checkKey) {
+      const app = state.pendingChefs.find((c) => c.id === appId);
+      if (!app) return;
+      app.checks[checkKey] = !app.checks[checkKey];
+      renderOnboardingModule();
+    }
+
+    function approveAndPublishChef(appId) {
+      const app = state.pendingChefs.find((c) => c.id === appId);
+      if (!app) return;
+
+      const allPassed = Object.values(app.checks).every(Boolean);
+      if (!allPassed) {
+        showAdminToast('Complete all 5 mandatory trust checks before publishing this home chef.');
+        return;
+      }
+
+      state.pendingChefs = state.pendingChefs.filter((c) => c.id !== appId);
+      state.kpis.activeChefs += 1;
+
+      const matchedCluster = state.clusters.find((cl) => app.cluster.includes(cl.name));
+      if (matchedCluster) matchedCluster.chefsCount += 1;
+
+      state.activityFeed.unshift({
+        time: 'Just now',
+        icon: '🛡️',
+        text: `Approved & published ${app.kitchenName} (${app.cluster}) after 5/5 FSSAI & hygiene checks`,
+      });
+
+      renderOverviewModule();
+      renderOnboardingModule();
+      renderClustersModule();
+      showAdminToast(`${app.kitchenName} is now LIVE on Yellow Tiffin!`);
+    }
+
+    let clarificationTargetId = null;
+    function openClarificationModal(appId) {
+      clarificationTargetId = appId;
+      const app = state.pendingChefs.find((c) => c.id === appId);
+      document.getElementById('clarification-chef-label').textContent =
+        `Sending verification note to ${app.chefName} (${app.kitchenName}):`;
+      document.getElementById('clarification-modal').classList.remove('hidden');
+    }
+
+    function closeClarificationModal() {
+      document.getElementById('clarification-modal').classList.add('hidden');
+    }
+
+    function submitClarificationRequest() {
+      const app = state.pendingChefs.find((c) => c.id === clarificationTargetId);
+      const reason = document.getElementById('clarification-reason').value;
+      closeClarificationModal();
+      if (app) {
+        showAdminToast(`Clarification sent to ${app.chefName}: "${reason}"`);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. MODULE 3: LIVE ORDERS, OTP AUDITS & CUSTOMER PROTECTION
+    // -------------------------------------------------------------------------
+    function filterAdminOrders(status) {
+      state.orderFilter = status;
+      document.querySelectorAll('.order-filter-btn').forEach((btn) => {
+        btn.className = 'order-filter-btn px-3 py-1.5 rounded-xl bg-cream-warm text-stone-600 hover:text-forest';
+      });
+      const activeBtn = document.getElementById(`order-filter-${status}`);
+      if (activeBtn) {
+        activeBtn.className = 'order-filter-btn px-3 py-1.5 rounded-xl bg-forest text-white';
+      }
+      renderOrdersModule();
+    }
+
+    function renderOrdersModule() {
+      // Customer Protection Cards
+      const unresolvedCount = state.protectionCases.filter((c) => !c.resolved).length;
+      document.getElementById('badge-flagged-cases').textContent = unresolvedCount;
+      document.getElementById('open-disputes-pill').textContent = `${unresolvedCount} Active ${unresolvedCount === 1 ? 'Case' : 'Cases'}`;
+
+      document.getElementById('customer-protection-list').innerHTML = state.protectionCases
+        .map(
+          (item) => `
+          <div class="p-4 rounded-2xl border ${item.resolved ? 'bg-forest-light/40 border-forest/20' : 'bg-cream border-terracotta/30'} space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider ${item.resolved ? 'text-forest' : 'text-terracotta'}">
+                  Case #${item.id} • Order #${item.orderId}
+                </span>
+                <h3 class="font-display text-sm font-extrabold text-charcoal mt-0.5">${item.customer}</h3>
+                <p class="text-[11px] text-stone-500">Chef: ${item.chef} • Order Value: ₹${item.orderAmount}</p>
+              </div>
+              <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${
+                item.resolved ? 'bg-forest text-white' : 'bg-terracotta-light text-terracotta'
+              }">
+                ${item.resolved ? 'Resolved' : 'Action Needed'}
+              </span>
+            </div>
+
+            <p class="text-xs text-charcoal bg-white p-3 rounded-xl border border-cream-border">${item.issue}</p>
+
+            ${
+              item.resolved
+                ? `<p class="text-xs font-extrabold text-forest"><i class="fa-solid fa-circle-check"></i> ${item.resolutionText}</p>`
+                : `<div class="flex flex-wrap gap-2">
+                    <button
+                      onclick="resolveProtectionCase('${item.id}', 'Issued Partial Refund (₹80) to original UPI')"
+                      class="px-3 py-2 rounded-xl bg-terracotta text-white text-xs font-extrabold hover:opacity-95 transition"
+                    >
+                      Issue Partial Refund (₹80)
+                    </button>
+                    <button
+                      onclick="resolveProtectionCase('${item.id}', 'Credited ₹100 Yellow Tiffin Wallet & Closed')"
+                      class="px-3 py-2 rounded-xl bg-forest text-turmeric text-xs font-extrabold hover:bg-forest-mid transition"
+                    >
+                      Credit Wallet &amp; Resolve
+                    </button>
+                  </div>`
+            }
+          </div>
+        `
+        )
+        .join('');
+
+      // Live Orders Audit Table
+      const filteredOrders =
+        state.orderFilter === 'all'
+          ? state.liveOrders
+          : state.liveOrders.filter((o) => o.status === state.orderFilter);
+
+      document.getElementById('admin-orders-tbody').innerHTML = filteredOrders
+        .map((o) => {
+          let badgeClass = 'bg-turmeric-light text-turmeric-deep';
+          if (o.status === 'Out for Delivery') badgeClass = 'bg-terracotta-light text-terracotta';
+          if (o.status === 'OTP Verified') badgeClass = 'bg-forest-light text-forest';
+
+          return `
+            <tr class="hover:bg-cream-warm/60 transition">
+              <td class="py-3.5 px-3 font-display font-extrabold text-forest">#${o.id}</td>
+              <td class="py-3.5 px-3">
+                <p class="font-bold text-charcoal">${o.customer}</p>
+                <p class="text-[11px] text-stone-400">${o.cluster}</p>
+              </td>
+              <td class="py-3.5 px-3 font-semibold text-charcoal">${o.chef}</td>
+              <td class="py-3.5 px-3">
+                <span class="font-bold text-charcoal block">${o.plan}</span>
+                <span class="text-[11px] text-stone-500">₹${o.amount}</span>
+              </td>
+              <td class="py-3.5 px-3">
+                <span class="inline-flex items-center gap-1 bg-forest-light text-forest text-[10px] font-extrabold px-2 py-0.5 rounded-md">
+                  <i class="fa-solid fa-check"></i> Disclosed
+                </span>
+              </td>
+              <td class="py-3.5 px-3">
+                <span class="font-display font-extrabold bg-charcoal text-turmeric px-2.5 py-1 rounded-lg tracking-widest">
+                  ${o.otp}
+                </span>
+              </td>
+              <td class="py-3.5 px-3">
+                <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full ${badgeClass}">
+                  ${o.status}
+                </span>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function resolveProtectionCase(caseId, resolutionText) {
+      const item = state.protectionCases.find((c) => c.id === caseId);
+      if (!item) return;
+      item.resolved = true;
+      item.resolutionText = resolutionText;
+      renderOrdersModule();
+      showAdminToast(`Case #${caseId} resolved: ${resolutionText}`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. MODULE 4: DELHI CLUSTERS & RADIUS GOVERNANCE
+    // -------------------------------------------------------------------------
+    function renderClustersModule() {
+      document.getElementById('clusters-governance-grid').innerHTML = state.clusters
+        .map(
+          (c) => `
+          <div class="bg-white rounded-3xl p-5 border border-cream-border shadow-2xs space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-forest-accent">${c.zone}</span>
+                <h3 class="font-display text-base font-extrabold text-forest mt-0.5">${c.name}</h3>
+              </div>
+              <button
+                onclick="toggleClusterStatus('${c.id}')"
+                class="text-[10px] font-extrabold px-2.5 py-1 rounded-full ${
+                  c.active ? 'bg-forest-light text-forest' : 'bg-stone-200 text-stone-600'
+                }"
+              >
+                ${c.active ? 'ACTIVE' : 'PAUSED'}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="bg-cream-warm p-3 rounded-2xl border border-cream-border">
+                <span class="text-[10px] font-bold text-stone-400 block">Verified Chefs</span>
+                <span class="font-display text-base font-extrabold text-forest">${c.chefsCount} / ${c.maxChefs}</span>
+              </div>
+              <div class="bg-cream-warm p-3 rounded-2xl border border-cream-border">
+                <span class="text-[10px] font-bold text-stone-400 block">Daily Orders</span>
+                <span class="font-display text-base font-extrabold text-charcoal">${c.dailyOrders}</span>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-extrabold">
+                <span class="text-stone-600">Max Chef Delivery Radius Cap</span>
+                <span class="text-terracotta">${c.maxRadiusKm.toFixed(1)} km</span>
+              </div>
+              <input
+                type="range"
+                min="2.0"
+                max="6.0"
+                step="0.5"
+                value="${c.maxRadiusKm}"
+                oninput="updateClusterRadius('${c.id}', this.value)"
+                class="w-full"
+              />
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function toggleClusterStatus(clusterId) {
+      const cluster = state.clusters.find((c) => c.id === clusterId);
+      if (!cluster) return;
+      cluster.active = !cluster.active;
+      renderOverviewModule();
+      renderClustersModule();
+      showAdminToast(`${cluster.name} cluster is now ${cluster.active ? 'ACTIVE' : 'PAUSED'}.`);
+    }
+
+    function updateClusterRadius(clusterId, val) {
+      const cluster = state.clusters.find((c) => c.id === clusterId);
+      if (!cluster) return;
+      cluster.maxRadiusKm = parseFloat(val);
+      renderOverviewModule();
+      renderClustersModule();
+    }
+
+    function openNewClusterModal() {
+      document.getElementById('new-cluster-modal').classList.remove('hidden');
+    }
+
+    function closeNewClusterModal() {
+      document.getElementById('new-cluster-modal').classList.add('hidden');
+    }
+
+    function handleCreateDelhiCluster(event) {
+      event.preventDefault();
+      const name = document.getElementById('new-cluster-name').value.trim();
+      const zone = document.getElementById('new-cluster-zone').value;
+      const maxRadiusKm = parseFloat(document.getElementById('new-cluster-radius').value) || 3.5;
+      const maxChefs = parseInt(document.getElementById('new-cluster-cap').value, 10) || 20;
+
+      state.clusters.push({
+        id: `c-${Date.now()}`,
+        name,
+        zone,
+        active: true,
+        chefsCount: 1,
+        maxChefs,
+        maxRadiusKm,
+        dailyOrders: 0,
+      });
+
+      event.target.reset();
+      closeNewClusterModal();
+      renderOverviewModule();
+      renderClustersModule();
+      showAdminToast(`Launched new Delhi cluster: ${name} (${zone})!`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. MODULE 5: COMMISSION & UNIT ECONOMICS CONFIGURATOR
+    // -------------------------------------------------------------------------
+    function recalculateEconomics() {
+      const singleCommPct = parseInt(document.getElementById('econ-single-comm').value, 10);
+      const subCommPct = parseInt(document.getElementById('econ-sub-comm').value, 10);
+      const techFee = parseInt(document.getElementById('econ-tech-fee').value, 10);
+      const aov = parseInt(document.getElementById('econ-aov').value, 10);
+      const opsCost = parseInt(document.getElementById('econ-ops-cost').value, 10);
+
+      document.getElementById('econ-single-comm-val').textContent = `${singleCommPct}%`;
+      document.getElementById('econ-sub-comm-val').textContent = `${subCommPct}%`;
+      document.getElementById('econ-tech-fee-val').textContent = `₹${techFee}`;
+      document.getElementById('econ-aov-val').textContent = `₹${aov}`;
+      document.getElementById('econ-ops-cost-val').textContent = `₹${opsCost}`;
+
+      const commissionAmt = (aov * singleCommPct) / 100;
+      const chefPayout = aov - commissionAmt;
+      const grossPlatformRev = commissionAmt + techFee;
+      const netContribution = grossPlatformRev - opsCost;
+      const marginPct = ((netContribution / (aov + techFee)) * 100).toFixed(1);
+
+      // 5-Day Trial Pack calculation (5 meals at 10% customer discount)
+      const fiveDayPackValue = aov * 5 * 0.9;
+      const fiveDayContribution = (fiveDayPackValue * subCommPct) / 100 + techFee * 5 - opsCost * 3;
+
+      document.getElementById('out-chef-payout').textContent = `₹${chefPayout.toFixed(2)}`;
+      document.getElementById('out-chef-share-pct').textContent = `${100 - singleCommPct}% of meal price`;
+      document.getElementById('out-gross-rev').textContent = `₹${grossPlatformRev.toFixed(2)}`;
+      document.getElementById('out-net-margin').textContent = `₹${netContribution.toFixed(2)}`;
+      document.getElementById('out-margin-pct').textContent = `${marginPct}% net margin`;
+      document.getElementById('out-sub-comparison').textContent =
+        `5-Day Pack Contribution: ₹${fiveDayContribution.toFixed(2)} / pack`;
+
+      const chefBarPct = Math.round((chefPayout / (aov + techFee)) * 100);
+      document.getElementById('econ-bar-chef').style.width = `${chefBarPct}%`;
+      document.getElementById('econ-bar-platform').style.width = `${100 - chefBarPct}%`;
+
+      // Monthly projection at 40 orders/day
+      const monthlyGmv = aov * 40 * 30;
+      const monthlyNet = Math.round(netContribution * 40 * 30);
+      document.getElementById('proj-monthly-gmv').textContent = `₹${monthlyGmv.toLocaleString('en-IN')}`;
+      document.getElementById('proj-monthly-net').textContent = `₹${monthlyNet.toLocaleString('en-IN')}`;
+
+      state.kpis.contributionPerOrder = Math.round(netContribution);
+      document.getElementById('kpi-contribution').textContent = `₹${state.kpis.contributionPerOrder}`;
+    }
+
+    function publishCommissionConfig() {
+      showAdminToast('Updated marketplace commission & unit economics rules across all Delhi clusters!');
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. TOAST HELPER
+    // -------------------------------------------------------------------------
+    let toastTimer = null;
+    function showAdminToast(msg) {
+      const box = document.getElementById('admin-toast');
+      const text = document.getElementById('admin-toast-text');
+      text.textContent = msg;
+      box.classList.remove('opacity-0');
+      box.classList.add('opacity-100');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100');
+        box.classList.add('opacity-0');
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
