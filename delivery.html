@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yellow Tiffin — Delivery Partner App</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome 6.5.1 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              DEFAULT: '#FFFDF7',
+              warm: '#FDF8EE',
+              card: '#FFFFFF',
+              border: '#EFE6D5',
+            },
+            saffron: {
+              DEFAULT: '#F59E0B',
+              dark: '#D97706',
+              light: '#FEF3C7',
+              deep: '#78350F',
+            },
+            leaf: {
+              DEFAULT: '#16A34A',
+              dark: '#15803D',
+              light: '#DCFCE7',
+            },
+            terracotta: {
+              DEFAULT: '#EA580C',
+              light: '#FFEDD5',
+            },
+            charcoal: '#1E293B',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .screen-fade {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes pulse-ring {
+      0% {
+        transform: scale(0.85);
+        opacity: 0.85;
+      }
+      100% {
+        transform: scale(2.2);
+        opacity: 0;
+      }
+    }
+    .animate-pulse-ring {
+      animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    /* Custom Delhi Neighborhood Map Grid */
+    .delhi-route-bg {
+      background-color: #f6efe0;
+      background-image:
+        linear-gradient(to right, rgba(255, 253, 247, 0.9) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(255, 253, 247, 0.9) 2px, transparent 2px);
+      background-size: 34px 34px;
+    }
+  </style>
+</head>
+<body class="bg-[#EDE5D5] min-h-screen flex items-center justify-center sm:py-5 font-sans text-charcoal antialiased selection:bg-saffron selection:text-charcoal">
+
+  <!-- Mobile-First App Frame (max-w 430px on desktop, full-bleed on mobile) -->
+  <div class="relative w-full max-w-[430px] h-screen sm:h-[860px] bg-cream sm:rounded-[38px] sm:border-[8px] sm:border-charcoal shadow-2xl overflow-hidden flex flex-col">
+
+    <!-- Decorative Mobile Status Bar (Desktop Preview Only) -->
+    <div class="hidden sm:flex items-center justify-between px-6 pt-2 pb-1 bg-charcoal text-cream/85 text-[11px] font-semibold select-none shrink-0">
+      <span>1:18 PM</span>
+      <span class="text-saffron font-bold tracking-wide text-[10px]">YELLOW TIFFIN • RIDER FLEET</span>
+      <div class="flex items-center gap-1.5">
+        <i class="fa-solid fa-signal text-[10px]"></i>
+        <i class="fa-solid fa-wifi text-[10px]"></i>
+        <i class="fa-solid fa-battery-three-quarters text-[11px]"></i>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOP RIDER STATUS HEADER                                               -->
+    <!-- ===================================================================== -->
+    <header class="bg-cream-warm border-b border-cream-border px-4 pt-3 pb-3 shrink-0 z-20">
+      <!-- Top Row: Rider Profile + Toggleable Fleet Mode Badge -->
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-saffron border-2 border-charcoal flex items-center justify-center text-lg font-extrabold text-charcoal shrink-0 shadow-2xs">
+            🛵
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-display font-extrabold text-sm text-charcoal truncate">Ravi Kumar</h1>
+              <span class="bg-leaf-light text-leaf text-[9px] font-extrabold px-1.5 py-0.5 rounded-md shrink-0">
+                <i class="fa-solid fa-badge-check"></i> Verified
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-600 truncate">
+              <i class="fa-solid fa-location-dot text-terracotta"></i> Shalimar Bagh &amp; Pitampura Cluster, Delhi
+            </p>
+          </div>
+        </div>
+
+        <!-- Toggleable Fleet Mode Badge: Rapido Hyperlocal vs Porter 2-Wheeler -->
+        <button
+          id="fleet-mode-btn"
+          onclick="toggleFleetPartnerMode()"
+          title="Tap to switch fleet partner mode"
+          class="flex items-center gap-1.5 bg-saffron-light hover:bg-saffron/30 border border-saffron text-saffron-deep text-[10px] font-extrabold px-2.5 py-1.5 rounded-xl shadow-2xs transition shrink-0 active:scale-95"
+        >
+          <i id="fleet-mode-icon" class="fa-solid fa-bolt text-saffron-dark"></i>
+          <span id="fleet-mode-label">Rapido Hyperlocal</span>
+          <i class="fa-solid fa-repeat text-[9px] opacity-70"></i>
+        </button>
+      </div>
+
+      <!-- Second Row: Online/Offline Duty Switch + Simulate Incoming Tiffin Gig -->
+      <div class="bg-white border border-cream-border rounded-2xl p-2.5 flex items-center justify-between gap-2 shadow-2xs">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Duty Toggle Switch -->
+          <button
+            id="duty-toggle-btn"
+            onclick="toggleRiderDutyStatus()"
+            aria-label="Toggle Online or Offline Duty"
+            class="relative inline-flex h-6 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-leaf transition-colors duration-200 focus:outline-none"
+          >
+            <span
+              id="duty-toggle-knob"
+              class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition duration-200 translate-x-6"
+            ></span>
+          </button>
+
+          <div class="min-w-0">
+            <span id="duty-status-text" class="text-xs font-extrabold text-leaf flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-leaf animate-ping"></span>
+              ON DUTY • Accepting Tiffins
+            </span>
+            <span class="text-[10px] text-slate-400 block truncate">Homemade hits different. • Hot-Bag Active</span>
+          </div>
+        </div>
+
+        <!-- Simulate Incoming Gig Button -->
+        <button
+          onclick="simulateIncomingGig()"
+          class="bg-charcoal hover:bg-slate-800 active:scale-95 text-saffron text-[10px] font-extrabold px-2.5 py-2 rounded-xl shadow-2xs flex items-center gap-1.5 shrink-0 transition"
+        >
+          <i class="fa-solid fa-bell"></i> Simulate Gig
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: LIVE TASK (ACTIVE HOME-CHEF PICKUP & CUSTOMER DROP FLOW)       -->
+    <!-- ===================================================================== -->
+    <div id="screen-live" class="flex-1 flex flex-col overflow-hidden screen-fade">
+      <main id="live-task-scroll" class="flex-1 overflow-y-auto px-4 pt-3.5 pb-24 space-y-3.5">
+        <!-- Populated dynamically by renderLiveTaskScreen() -->
+      </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: AVAILABLE GIGS (PORTER / RAPIDO TIFFIN DISPATCH QUEUE)         -->
+    <!-- ===================================================================== -->
+    <div id="screen-gigs" class="hidden flex-1 flex flex-col overflow-hidden screen-fade">
+      <div class="px-4 pt-3.5 pb-2 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h2 class="font-display text-base font-extrabold text-charcoal">Nearby Home-Chef Pickups</h2>
+          <p class="text-[11px] text-slate-500">Porter Express &amp; Rapido Hyperlocal tiffin dispatch</p>
+        </div>
+        <span id="gigs-count-pill" class="bg-saffron-light text-saffron-deep border border-saffron/40 text-xs font-extrabold px-3 py-1 rounded-full">
+          3 Gigs
+        </span>
+      </div>
+
+      <main id="available-gigs-list" class="flex-1 overflow-y-auto px-4 pt-1 pb-24 space-y-3">
+        <!-- Populated dynamically by renderAvailableGigsScreen() -->
+      </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: EARNINGS & FLEET                                               -->
+    <!-- ===================================================================== -->
+    <div id="screen-earnings" class="hidden flex-1 flex flex-col overflow-hidden screen-fade">
+      <div class="px-4 pt-3.5 pb-2 shrink-0">
+        <h2 class="font-display text-base font-extrabold text-charcoal">Earnings &amp; Fleet Compliance</h2>
+        <p class="text-[11px] text-slate-500">Daily payouts, Rapido/Porter split &amp; home-tiffin care</p>
+      </div>
+
+      <main id="earnings-fleet-scroll" class="flex-1 overflow-y-auto px-4 pt-1 pb-24 space-y-4">
+        <!-- Populated dynamically by renderEarningsScreen() -->
+      </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FIXED BOTTOM NAVIGATION BAR (3 TABS)                                  -->
+    <!-- ===================================================================== -->
+    <nav class="bg-white border-t border-cream-border px-2 py-2 grid grid-cols-3 shrink-0 z-20">
+      <button
+        onclick="switchRiderTab('live')"
+        id="nav-live"
+        class="relative flex flex-col items-center gap-1 py-1 text-charcoal font-extrabold transition"
+      >
+        <span id="nav-live-dot" class="absolute top-0.5 right-9 w-2 h-2 rounded-full bg-leaf"></span>
+        <i class="fa-solid fa-route text-base text-saffron-dark"></i>
+        <span class="text-[11px]">Live Task</span>
+      </button>
+
+      <button
+        onclick="switchRiderTab('gigs')"
+        id="nav-gigs"
+        class="relative flex flex-col items-center gap-1 py-1 text-slate-400 hover:text-charcoal font-semibold transition"
+      >
+        <span id="nav-gigs-badge" class="absolute top-0 right-7 bg-terracotta text-white text-[9px] font-extrabold px-1.5 rounded-full">3</span>
+        <i class="fa-solid fa-motorcycle text-base"></i>
+        <span class="text-[11px]">Available Gigs</span>
+      </button>
+
+      <button
+        onclick="switchRiderTab('earnings')"
+        id="nav-earnings"
+        class="flex flex-col items-center gap-1 py-1 text-slate-400 hover:text-charcoal font-semibold transition"
+      >
+        <i class="fa-solid fa-wallet text-base"></i>
+        <span class="text-[11px]">Earnings &amp; Fleet</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- GOOGLE MAPS NAVIGATION PREVIEW MODAL                                  -->
+    <!-- ===================================================================== -->
+    <div id="maps-modal" class="hidden absolute inset-0 bg-charcoal/60 backdrop-blur-2xs z-50 flex items-end">
+      <div class="bg-cream w-full rounded-t-3xl p-5 space-y-4 border-t border-cream-border shadow-2xl screen-fade">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-leaf-light text-leaf flex items-center justify-center text-lg">
+              <i class="fa-solid fa-diamond-turn-right"></i>
+            </div>
+            <div>
+              <h3 class="font-display text-sm font-extrabold text-charcoal">Turn-by-Turn Navigation Ready</h3>
+              <p id="maps-modal-route" class="text-[11px] text-slate-500">Shalimar Bagh → Rohini Sector 9</p>
+            </div>
+          </div>
+          <button onclick="closeMapsModal()" class="w-8 h-8 rounded-full bg-white border border-cream-border flex items-center justify-center text-slate-500">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-cream-border space-y-2 text-xs">
+          <div class="flex items-start gap-2.5">
+            <i class="fa-solid fa-circle-dot text-saffron-dark mt-0.5"></i>
+            <div>
+              <span class="text-[10px] font-bold uppercase text-slate-400 block">1. Residential Pickup</span>
+              <p id="maps-modal-pickup" class="font-bold text-charcoal">Sunita Sharma's Kitchen, Block BH-114, Shalimar Bagh</p>
+            </div>
+          </div>
+          <div class="border-l-2 border-dashed border-slate-300 h-3 ml-1.5"></div>
+          <div class="flex items-start gap-2.5">
+            <i class="fa-solid fa-location-dot text-leaf mt-0.5"></i>
+            <div>
+              <span class="text-[10px] font-bold uppercase text-slate-400 block">2. Customer Doorstep Drop</span>
+              <p id="maps-modal-drop" class="font-bold text-charcoal">Aarav Mehta, C-42, 2nd Floor, Rohini Sector 9</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="closeMapsModal()" class="py-3 rounded-xl border border-cream-border bg-white text-xs font-extrabold text-slate-600">
+            Back to Task
+          </button>
+          <button onclick="launchExternalMapToast()" class="py-3 rounded-xl bg-leaf hover:bg-leaf-dark text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-location-arrow"></i> Launch Maps App
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- NON-BLOCKING TOAST NOTIFICATION                                       -->
+    <!-- ===================================================================== -->
+    <div id="rider-toast" class="pointer-events-none opacity-0 transition-opacity duration-200 absolute top-16 left-4 right-4 z-50 flex justify-center">
+      <div id="rider-toast-text" class="bg-charcoal text-saffron text-xs font-extrabold px-4 py-2.5 rounded-full shadow-lg text-center border border-saffron/30">
+        Notification
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC & DELHI RIDER WORKFLOW                     -->
+  <!-- ======================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. INITIAL STATE & DELHI HOME-CHEF PICKUP DATASET
+    // -------------------------------------------------------------------------
+    const state = {
+      activeTab: 'live', // 'live' | 'gigs' | 'earnings'
+      onDuty: true,
+      fleetMode: 'Rapido Hyperlocal', // 'Rapido Hyperlocal' | 'Porter 2-Wheeler'
+      sealChecked: false,
+      reachedGate: false,
+      celebrationBanner: null, // { orderId, payout, customerName }
+
+      // Active Live Task (Steps 1 to 4)
+      liveTask: {
+        orderId: 'YT-9042',
+        step: 1, // 1: Heading to Home Kitchen, 2: Pickup OTP & Seal Check, 3: En Route to Customer, 4: Doorstep Delivery OTP
+        fleetTag: 'Rapido Hyperlocal',
+        distanceKm: '2.4 km',
+        etaMins: '11 mins',
+        payout: 58,
+        baseFare: 38,
+        lunchSurge: 12,
+        zeroSpillBonus: 8,
+
+        // Home Chef Kitchen Pickup Details
+        chefName: "Sunita Sharma's Kitchen",
+        chefAddress: 'House 114, Ground Floor, Block BH, Poorvi Shalimar Bagh, Delhi',
+        chefPhone: '+91 98112-40911',
+        mealSummary: '2x Ghar Ki Dal Makhani Thali + 1x Phulka Box',
+        handlingNote: 'Keep flat — hot home-cooked gravy, tamper-evident Yellow Tiffin sticker applied',
+        pickupOtp: '3108',
+
+        // Customer Drop-off Details
+        customerName: 'Aarav Mehta',
+        customerAddress: 'C-42, 2nd Floor (Lift Available), Sector 9, Rohini, Delhi',
+        customerPhone: '+91 98710-88321',
+        paymentMode: 'Prepaid UPI', // or 'COD ₹240 — Collect Cash'
+        deliveryOtp: '4829',
+      },
+
+      // Available Gigs Queue (Tab 2)
+      availableGigs: [
+        {
+          id: 'GIG-1',
+          orderId: 'YT-9048',
+          fleetTag: 'Porter Express',
+          payout: 68,
+          baseFare: 45,
+          lunchSurge: 15,
+          zeroSpillBonus: 8,
+          distanceKm: '3.4 km',
+          etaMins: '14 mins',
+          prepStatus: 'Packed & Waiting',
+          chefArea: 'Ashok Vihar Phase 1',
+          customerArea: 'Pitampura PU Block',
+          chefName: "Gurpreet Kaur's Tandoor & Tiffin",
+          chefAddress: 'B-19, 1st Floor, Ashok Vihar Phase 1, Delhi',
+          chefPhone: '+91 98104-66120',
+          mealSummary: '2x High-Protein Tandoori Chicken & Quinoa Tiffin',
+          handlingNote: 'Keep upright in insulated hot bag — tamper-evident Yellow Tiffin seal verified',
+          pickupOtp: '5294',
+          customerName: 'Neha Bansal',
+          customerAddress: 'House 64, PU Block, Pitampura, Delhi',
+          customerPhone: '+91 99103-55219',
+          paymentMode: 'Prepaid UPI',
+          deliveryOtp: '7163',
+        },
+        {
+          id: 'GIG-2',
+          orderId: 'YT-9051',
+          fleetTag: 'Rapido Parcel',
+          payout: 48,
+          baseFare: 32,
+          lunchSurge: 8,
+          zeroSpillBonus: 8,
+          distanceKm: '1.3 km',
+          etaMins: '6 mins',
+          prepStatus: 'Ready in 4 mins',
+          chefArea: 'Shalimar Bagh Block AC',
+          customerArea: 'Shalimar Bagh Block BQ',
+          chefName: "Meenakshi's Dakshin Tiffin",
+          chefAddress: 'AC-88, Ground Floor, Shalimar Bagh, Delhi',
+          chefPhone: '+91 98719-20341',
+          mealSummary: '1x Traditional South Indian Mini Meals + Ghee Podi Idli',
+          handlingNote: 'Sambar & rasam containers sealed — keep level on flat carrier',
+          pickupOtp: '1940',
+          customerName: 'Vikramaditya Sen',
+          customerAddress: 'BQ-210, 3rd Floor, Shalimar Bagh, Delhi',
+          customerPhone: '+91 98118-77412',
+          paymentMode: 'COD ₹240 — Collect Cash',
+          deliveryOtp: '6428',
+        },
+        {
+          id: 'GIG-3',
+          orderId: 'YT-9054',
+          fleetTag: 'Porter Express',
+          payout: 72,
+          baseFare: 49,
+          lunchSurge: 15,
+          zeroSpillBonus: 8,
+          distanceKm: '3.8 km',
+          etaMins: '16 mins',
+          prepStatus: 'Ready in 2 mins',
+          chefArea: 'Rohini Sector 8',
+          customerArea: 'Prashant Vihar',
+          chefName: "Ritu's Satvik Bhojan",
+          chefAddress: 'D-14, Ground Floor, Sector 8, Rohini, Delhi',
+          chefPhone: '+91 98109-33418',
+          mealSummary: '2x Sampoorna Jain Satvik Thali (No Onion/Garlic)',
+          handlingNote: 'Pure Jain meal — keep separated from non-veg boxes in hot bag',
+          pickupOtp: '8035',
+          customerName: 'Siddharth Jain',
+          customerAddress: 'A-105, Prashant Vihar, Rohini, Delhi',
+          customerPhone: '+91 98714-12908',
+          paymentMode: 'Prepaid UPI',
+          deliveryOtp: '9301',
+        },
+      ],
+
+      // Earnings & Fleet Stats (Tab 3)
+      earnings: {
+        totalEarned: 642,
+        completedCount: 11,
+        onTimeRate: 98,
+        rapidoTrips: 7,
+        porterTrips: 4,
+        history: [
+          {
+            orderId: 'YT-9039',
+            time: '12:42 PM',
+            route: 'Shalimar Bagh Block BH → Pitampura KD Block',
+            fleet: 'Rapido Hyperlocal',
+            base: 36,
+            surge: 12,
+            bonus: 8,
+            total: 56,
+          },
+          {
+            orderId: 'YT-9034',
+            time: '12:15 PM',
+            route: 'Ashok Vihar Phase 2 → Shalimar Bagh Block AN',
+            fleet: 'Porter 2-Wheeler',
+            base: 44,
+            surge: 12,
+            bonus: 8,
+            total: 64,
+          },
+          {
+            orderId: 'YT-9028',
+            time: '11:48 AM',
+            route: 'Rohini Sector 9 → Rohini Sector 13',
+            fleet: 'Rapido Hyperlocal',
+            base: 34,
+            surge: 10,
+            bonus: 8,
+            total: 52,
+          },
+        ],
+      },
+      simCounter: 0,
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. INITIALIZATION & NAVIGATION
+    // -------------------------------------------------------------------------
+    document.addEventListener('DOMContentLoaded', () => {
+      renderLiveTaskScreen();
+      renderAvailableGigsScreen();
+      renderEarningsScreen();
+    });
+
+    function switchRiderTab(tab) {
+      state.activeTab = tab;
+      ['live', 'gigs', 'earnings'].forEach((id) => {
+        document.getElementById(`screen-${id}`).classList.add('hidden');
+        const navBtn = document.getElementById(`nav-${id}`);
+        const icon = navBtn.querySelector('i');
+        if (id === tab) {
+          navBtn.classList.remove('text-slate-400', 'font-semibold');
+          navBtn.classList.add('text-charcoal', 'font-extrabold');
+          icon.classList.add('text-saffron-dark');
+        } else {
+          navBtn.classList.add('text-slate-400', 'font-semibold');
+          navBtn.classList.remove('text-charcoal', 'font-extrabold');
+          icon.classList.remove('text-saffron-dark');
+        }
+      });
+
+      document.getElementById(`screen-${tab}`).classList.remove('hidden');
+      if (tab === 'live') renderLiveTaskScreen();
+      if (tab === 'gigs') renderAvailableGigsScreen();
+      if (tab === 'earnings') renderEarningsScreen();
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. TOP HEADER CONTROLS: FLEET MODE, ON/OFF DUTY, SIMULATE GIG
+    // -------------------------------------------------------------------------
+    function toggleFleetPartnerMode() {
+      const btn = document.getElementById('fleet-mode-btn');
+      const icon = document.getElementById('fleet-mode-icon');
+      const label = document.getElementById('fleet-mode-label');
+
+      if (state.fleetMode === 'Rapido Hyperlocal') {
+        state.fleetMode = 'Porter 2-Wheeler';
+        btn.className =
+          'flex items-center gap-1.5 bg-sky-100 hover:bg-sky-200 border border-sky-400 text-sky-900 text-[10px] font-extrabold px-2.5 py-1.5 rounded-xl shadow-2xs transition shrink-0 active:scale-95';
+        icon.className = 'fa-solid fa-truck-fast text-sky-700';
+        label.textContent = 'Porter 2-Wheeler';
+      } else {
+        state.fleetMode = 'Rapido Hyperlocal';
+        btn.className =
+          'flex items-center gap-1.5 bg-saffron-light hover:bg-saffron/30 border border-saffron text-saffron-deep text-[10px] font-extrabold px-2.5 py-1.5 rounded-xl shadow-2xs transition shrink-0 active:scale-95';
+        icon.className = 'fa-solid fa-bolt text-saffron-dark';
+        label.textContent = 'Rapido Hyperlocal';
+      }
+      showRiderToast(`Switched fleet integration to ${state.fleetMode}`);
+    }
+
+    function toggleRiderDutyStatus() {
+      state.onDuty = !state.onDuty;
+      const btn = document.getElementById('duty-toggle-btn');
+      const knob = document.getElementById('duty-toggle-knob');
+      const text = document.getElementById('duty-status-text');
+
+      if (state.onDuty) {
+        btn.classList.remove('bg-slate-300');
+        btn.classList.add('bg-leaf');
+        knob.classList.remove('translate-x-0');
+        knob.classList.add('translate-x-6');
+        text.className = 'text-xs font-extrabold text-leaf flex items-center gap-1.5';
+        text.innerHTML = `<span class="w-2 h-2 rounded-full bg-leaf animate-ping"></span> ON DUTY • Accepting Tiffins`;
+        showRiderToast('You are ON DUTY for Shalimar Bagh & Pitampura Cluster!');
+      } else {
+        btn.classList.remove('bg-leaf');
+        btn.classList.add('bg-slate-300');
+        knob.classList.remove('translate-x-6');
+        knob.classList.add('translate-x-0');
+        text.className = 'text-xs font-extrabold text-terracotta flex items-center gap-1.5';
+        text.innerHTML = `<span class="w-2 h-2 rounded-full bg-terracotta"></span> OFF DUTY • Break Mode`;
+        showRiderToast('You are OFF DUTY. New gig alerts paused.');
+      }
+    }
+
+    function simulateIncomingGig() {
+      if (!state.onDuty) {
+        showRiderToast('Switch ON DUTY first to receive incoming tiffin gigs!');
+        return;
+      }
+
+      const simTemplates = [
+        {
+          orderId: `YT-${Math.floor(9060 + Math.random() * 90)}`,
+          fleetTag: state.fleetMode === 'Porter 2-Wheeler' ? 'Porter Express' : 'Rapido Parcel',
+          payout: 62,
+          baseFare: 42,
+          lunchSurge: 12,
+          zeroSpillBonus: 8,
+          distanceKm: '2.7 km',
+          etaMins: '12 mins',
+          prepStatus: 'Packed & Waiting',
+          chefArea: 'Shalimar Bagh Block BH',
+          customerArea: 'Netaji Subhash Place (NSP)',
+          chefName: "Sunita Sharma's Kitchen",
+          chefAddress: 'House 114, Block BH, Shalimar Bagh, Delhi',
+          chefPhone: '+91 98112-40911',
+          mealSummary: '2x Ghar Ki Complete Punjabi Thali + Sweet Lassi',
+          handlingNote: 'Keep flat — hot home-cooked gravy, tamper-evident Yellow Tiffin sticker applied',
+          pickupOtp: '4120',
+          customerName: 'Karan Malhotra',
+          customerAddress: 'Tower B, 6th Floor, Pearls Best Heights, NSP, Delhi',
+          customerPhone: '+91 98110-99402',
+          paymentMode: 'Prepaid UPI',
+          deliveryOtp: '4829',
+        },
+        {
+          orderId: `YT-${Math.floor(9060 + Math.random() * 90)}`,
+          fleetTag: 'Porter Express',
+          payout: 55,
+          baseFare: 37,
+          lunchSurge: 10,
+          zeroSpillBonus: 8,
+          distanceKm: '2.1 km',
+          etaMins: '9 mins',
+          prepStatus: 'Ready in 3 mins',
+          chefArea: 'Pitampura Kohat Enclave',
+          customerArea: 'Rohini Sector 7',
+          chefName: "Ananya's Bengali Kitchen",
+          chefAddress: '42, Kohat Enclave, Ground Floor, Pitampura, Delhi',
+          chefPhone: '+91 98711-55209',
+          mealSummary: '1x Kolkata Homestyle Rui Maach Thali + Mishti Doi',
+          handlingNote: 'Mustard fish gravy sealed — keep upright in thermal tiffin carrier',
+          pickupOtp: '7741',
+          customerName: 'Riya Chatterjee',
+          customerAddress: 'C-19, 1st Floor, Sector 7, Rohini, Delhi',
+          customerPhone: '+91 99104-61820',
+          paymentMode: 'COD ₹245 — Collect Cash',
+          deliveryOtp: '4829',
+        },
+      ];
+
+      const newGig = {
+        id: `GIG-${Date.now()}`,
+        ...simTemplates[state.simCounter % simTemplates.length],
+      };
+      state.simCounter += 1;
+      state.availableGigs.unshift(newGig);
+
+      renderAvailableGigsScreen();
+      switchRiderTab('gigs');
+      showRiderToast(`🔔 New Tiffin Gig #${newGig.orderId} (₹${newGig.payout}) from ${newGig.chefName}!`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. TAB 1: LIVE TASK (4-STEP HOME-CHEF PICKUP & DOORSTEP OTP DROP FLOW)
+    // -------------------------------------------------------------------------
+    function renderLiveTaskScreen() {
+      const container = document.getElementById('live-task-scroll');
+      const liveDot = document.getElementById('nav-live-dot');
+
+      // Show Celebratory Payout Card if an order was just delivered
+      let celebrationHtml = '';
+      if (state.celebrationBanner) {
+        const cb = state.celebrationBanner;
+        celebrationHtml = `
+          <div class="bg-leaf text-white rounded-3xl p-4 shadow-md space-y-2.5 screen-fade">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center text-xl">🎉</div>
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-100 block">Doorstep OTP Verified</span>
+                  <h3 class="font-display text-base font-extrabold">+₹${cb.payout} Earned!</h3>
+                </div>
+              </div>
+              <button onclick="dismissCelebrationBanner()" class="text-xs font-bold bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg">
+                Dismiss
+              </button>
+            </div>
+            <p class="text-xs text-emerald-50">
+              Order <strong>#${cb.orderId}</strong> safely delivered to <strong>${cb.customerName}</strong> with zero spill!
+            </p>
+          </div>
+        `;
+      }
+
+      if (!state.liveTask) {
+        liveDot.classList.add('hidden');
+        container.innerHTML = `
+          ${celebrationHtml}
+          <div class="bg-white rounded-3xl p-7 text-center border border-cream-border shadow-2xs space-y-3">
+            <div class="w-14 h-14 rounded-2xl bg-saffron-light text-saffron-dark flex items-center justify-center text-3xl mx-auto">
+              🍱
+            </div>
+            <h3 class="font-display text-base font-extrabold text-charcoal">No Active Tiffin Delivery</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              You have completed your current delivery! Pick your next nearby home-chef pickup from Available Gigs.
+            </p>
+            <button
+              onclick="switchRiderTab('gigs')"
+              class="w-full bg-saffron hover:bg-saffron-dark text-charcoal font-display font-extrabold text-xs py-3 rounded-2xl shadow-xs transition"
+            >
+              View Available Tiffin Gigs (${state.availableGigs.length}) →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      liveDot.classList.remove('hidden');
+      const task = state.liveTask;
+
+      // 4-Step Progress Bar Definition
+      const steps = [
+        { num: 1, label: 'Head to Kitchen' },
+        { num: 2, label: 'Pickup OTP & Seal' },
+        { num: 3, label: 'En Route Drop' },
+        { num: 4, label: 'Doorstep OTP' },
+      ];
+
+      // Determine rider pin coordinates on SVG route based on step
+      const riderCoords = {
+        1: { x: 48, y: 145, statusLabel: 'Heading to Home Chef Kitchen' },
+        2: { x: 75, y: 155, statusLabel: 'At Home Kitchen • Verify Seal & OTP' },
+        3: { x: 210, y: 78, statusLabel: 'En Route to Customer Doorstep' },
+        4: { x: 325, y: 55, statusLabel: 'At Customer Gate • Verify Doorstep OTP' },
+      }[task.step];
+
+      // Pickup Card Action Section (Step 1 or Step 2 vs Completed Pickup)
+      let pickupActionHtml = '';
+      if (task.step === 1) {
+        pickupActionHtml = `
+          <button
+            onclick="markArrivedAtKitchen()"
+            class="w-full bg-saffron hover:bg-saffron-dark active:scale-[0.99] text-charcoal font-display font-extrabold text-xs py-3 rounded-2xl shadow-xs transition flex items-center justify-center gap-2"
+          >
+            <i class="fa-solid fa-house-chimney"></i> Mark Arrived at Home Kitchen
+          </button>
+        `;
+      } else if (task.step === 2) {
+        pickupActionHtml = `
+          <div class="bg-saffron-light/70 border border-saffron rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-saffron-deep">Kitchen Pickup Verification</span>
+              <span class="text-[10px] font-bold bg-white text-charcoal px-2 py-0.5 rounded border border-cream-border">
+                Demo Hint: <strong>${task.pickupOtp}</strong>
+              </span>
+            </div>
+
+            <!-- Tamper-Evident Seal & Hot Bag Checkbox -->
+            <label class="flex items-start gap-2.5 bg-white p-2.5 rounded-xl border border-cream-border cursor-pointer">
+              <input
+                type="checkbox"
+                id="seal-check-box"
+                ${state.sealChecked ? 'checked' : ''}
+                onchange="toggleSealCheckbox(this.checked)"
+                class="mt-0.5 w-4 h-4 accent-leaf"
+              />
+              <span class="text-[11px] font-bold text-charcoal leading-snug">
+                Tamper-Evident Seal &amp; Hot Bag Checked (Containers upright &amp; intact)
+              </span>
+            </label>
+
+            <!-- 4-Digit Kitchen Pickup OTP Input -->
+            <div class="flex gap-2">
+              <input
+                id="kitchen-pickup-otp-input"
+                type="text"
+                maxlength="4"
+                inputmode="numeric"
+                placeholder="4-Digit OTP"
+                class="w-32 bg-white border border-cream-border rounded-xl px-3 py-2 text-center font-display text-sm font-extrabold tracking-[0.2em] focus:border-charcoal focus:outline-none"
+              />
+              <button
+                onclick="confirmKitchenPickup()"
+                class="flex-1 bg-leaf hover:bg-leaf-dark text-white text-xs font-extrabold px-3 py-2.5 rounded-xl shadow-xs transition"
+              >
+                Confirm Pickup &amp; Start Delivery
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        pickupActionHtml = `
+          <div class="bg-leaf-light border border-leaf/30 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+            <span class="font-extrabold text-leaf flex items-center gap-1.5">
+              <i class="fa-solid fa-circle-check"></i> Picked Up &amp; Sealed in Hot Bag
+            </span>
+            <span class="text-[10px] font-bold text-leaf-dark">OTP ${task.pickupOtp} ✓</span>
+          </div>
+        `;
+      }
+
+      // Customer Drop-Off Card Action Section (Step 3 or Step 4)
+      let dropoffActionHtml = '';
+      if (task.step < 3) {
+        dropoffActionHtml = `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[11px] font-semibold text-slate-500 flex items-center gap-2">
+            <i class="fa-solid fa-lock text-slate-400"></i>
+            Complete home kitchen pickup first to unlock doorstep OTP handover.
+          </div>
+        `;
+      } else if (task.step === 3) {
+        dropoffActionHtml = `
+          <button
+            onclick="markReachedCustomerGate()"
+            class="w-full bg-saffron hover:bg-saffron-dark active:scale-[0.99] text-charcoal font-display font-extrabold text-xs py-3 rounded-2xl shadow-xs transition flex items-center justify-center gap-2"
+          >
+            <i class="fa-solid fa-building-user"></i> Mark Reached Customer Gate
+          </button>
+        `;
+      } else if (task.step === 4) {
+        dropoffActionHtml = `
+          <div class="bg-leaf-light/70 border border-leaf rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-leaf-dark">Doorstep Customer Delivery OTP</span>
+              <span class="text-[10px] font-bold bg-white text-charcoal px-2 py-0.5 rounded border border-cream-border">
+                Demo Hint: <strong>${task.deliveryOtp}</strong>
+              </span>
+            </div>
+
+            <div class="flex gap-2">
+              <input
+                id="customer-delivery-otp-input"
+                type="text"
+                maxlength="4"
+                inputmode="numeric"
+                placeholder="4-Digit OTP"
+                class="w-32 bg-white border border-cream-border rounded-xl px-3 py-2 text-center font-display text-sm font-extrabold tracking-[0.2em] focus:border-charcoal focus:outline-none"
+              />
+              <button
+                onclick="verifyCustomerDeliveryOtp()"
+                class="flex-1 bg-leaf hover:bg-leaf-dark text-white text-xs font-extrabold px-3 py-2.5 rounded-xl shadow-xs transition"
+              >
+                Verify OTP &amp; Complete Delivery
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      const isCod = task.paymentMode.startsWith('COD');
+
+      container.innerHTML = `
+        ${celebrationHtml}
+
+        <!-- 1. VISUAL 4-STEP PROGRESS BAR -->
+        <div class="bg-white rounded-3xl p-3.5 border border-cream-border shadow-2xs">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Order #${task.orderId} • ${task.fleetTag}</span>
+            <span class="text-xs font-extrabold text-leaf">Trip Payout: ₹${task.payout}</span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5">
+            ${steps
+              .map((st) => {
+                const done = st.num < task.step;
+                const active = st.num === task.step;
+                return `
+                  <div class="space-y-1">
+                    <div class="h-1.5 rounded-full transition-all ${
+                      done ? 'bg-leaf' : active ? 'bg-saffron' : 'bg-cream-warm'
+                    }"></div>
+                    <p class="text-[9.5px] leading-tight font-extrabold ${
+                      done ? 'text-leaf' : active ? 'text-charcoal' : 'text-slate-400'
+                    }">
+                      ${st.num}. ${st.label}
+                    </p>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+
+        <!-- 2. INTERACTIVE NEIGHBORHOOD ROUTE MAP CARD -->
+        <div class="bg-white rounded-3xl border border-cream-border shadow-2xs overflow-hidden">
+          <div class="relative h-44 delhi-route-bg overflow-hidden">
+            <svg viewBox="0 0 400 185" class="w-full h-full">
+              <!-- Neighborhood Parks & Sectors -->
+              <rect x="18" y="16" width="76" height="40" rx="8" fill="#d9eadc" />
+              <text x="56" y="39" font-size="8" fill="#15803D" text-anchor="middle" font-weight="700">Shalimar Park</text>
+
+              <rect x="290" y="122" width="90" height="44" rx="8" fill="#d9eadc" />
+              <text x="335" y="147" font-size="8" fill="#15803D" text-anchor="middle" font-weight="700">Rohini Sec-9</text>
+
+              <!-- Roads -->
+              <path d="M 0 92 L 400 92" stroke="#FFFDF7" stroke-width="9" />
+              <path d="M 155 0 L 155 185" stroke="#FFFDF7" stroke-width="9" />
+              <path d="M 265 0 L 265 185" stroke="#FFFDF7" stroke-width="7" />
+
+              <!-- Route Dashed Line -->
+              <path
+                d="M 75 155 C 135 155, 148 78, 210 78 C 270 78, 280 95, 325 55"
+                fill="none"
+                stroke="#EA580C"
+                stroke-width="4"
+                stroke-linecap="round"
+                stroke-dasharray="7 5"
+              />
+
+              <!-- Home Chef Kitchen Pin -->
+              <g transform="translate(75, 155)">
+                <circle r="13" fill="#F59E0B" stroke="#1E293B" stroke-width="2" />
+                <text y="4" font-size="11" text-anchor="middle">👩‍🍳</text>
+                <rect x="-46" y="-27" width="92" height="14" rx="4" fill="#1E293B" />
+                <text y="-17.5" font-size="7.5" font-weight="bold" fill="#FFFDF7" text-anchor="middle">Home Chef Kitchen</text>
+              </g>
+
+              <!-- Customer Drop Pin -->
+              <g transform="translate(325, 55)">
+                <circle r="13" fill="#16A34A" stroke="#FFFDF7" stroke-width="2" />
+                <text y="4" font-size="11" text-anchor="middle">🏠</text>
+                <rect x="-40" y="-27" width="80" height="14" rx="4" fill="#16A34A" />
+                <text y="-17.5" font-size="7.5" font-weight="bold" fill="#FFFDF7" text-anchor="middle">Customer Drop</text>
+              </g>
+
+              <!-- Active Rider Pin -->
+              <g transform="translate(${riderCoords.x}, ${riderCoords.y})">
+                <circle r="16" fill="#EA580C" opacity="0.25" class="animate-pulse-ring" />
+                <circle r="12" fill="#FFFDF7" stroke="#EA580C" stroke-width="2.5" />
+                <text y="4" font-size="12" text-anchor="middle">🛵</text>
+              </g>
+            </svg>
+
+            <!-- Live Map Top Pill -->
+            <div class="absolute top-2.5 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="bg-charcoal/90 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
+                ${riderCoords.statusLabel}
+              </span>
+              <span class="bg-white/95 text-charcoal text-[11px] font-extrabold px-2.5 py-1 rounded-full border border-cream-border shadow-2xs">
+                ${task.distanceKm} • ${task.etaMins}
+              </span>
+            </div>
+          </div>
+
+          <!-- Open Google Maps Footer Bar -->
+          <div class="px-4 py-2.5 bg-cream-warm border-t border-cream-border flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-600 truncate">
+              <i class="fa-solid fa-route text-terracotta"></i> Shalimar Bagh → Rohini Sec 9
+            </span>
+            <button
+              onclick="openMapsModal()"
+              class="bg-white hover:bg-saffron-light text-charcoal border border-cream-border text-[11px] font-extrabold px-3 py-1.5 rounded-xl shadow-2xs flex items-center gap-1.5 shrink-0 transition"
+            >
+              <i class="fa-solid fa-diamond-turn-right text-leaf"></i> Open Google Maps
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. PICKUP DETAILS CARD (HOME CHEF KITCHEN) -->
+        <div class="bg-white rounded-3xl p-4 border ${task.step <= 2 ? 'border-saffron ring-2 ring-saffron-light' : 'border-cream-border'} shadow-2xs space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-flex items-center gap-1 bg-saffron-light text-saffron-deep text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md">
+                <i class="fa-solid fa-kitchen-set"></i> Pickup • Residential Home Kitchen
+              </span>
+              <h3 class="font-display text-sm font-extrabold text-charcoal mt-1">${task.chefName}</h3>
+              <p class="text-xs text-slate-600 mt-0.5">${task.chefAddress}</p>
+            </div>
+            <button
+              onclick="showRiderToast('Calling Home Chef (${task.chefPhone})...')"
+              class="w-9 h-9 rounded-full bg-leaf-light text-leaf hover:bg-leaf hover:text-white flex items-center justify-center shrink-0 transition"
+              title="Call Home Chef"
+            >
+              <i class="fa-solid fa-phone text-xs"></i>
+            </button>
+          </div>
+
+          <!-- Meal Summary & Special Handling Note -->
+          <div class="bg-cream-warm rounded-2xl p-3 border border-cream-border space-y-1.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-charcoal">Order #${task.orderId}</span>
+              <span class="text-[10px] font-bold text-slate-500">1 Insulated Tiffin Box</span>
+            </div>
+            <p class="font-semibold text-charcoal">${task.mealSummary}</p>
+            <p class="text-[11px] font-bold text-terracotta pt-1 border-t border-dashed border-cream-border">
+              <i class="fa-solid fa-triangle-exclamation"></i> ${task.handlingNote}
+            </p>
+          </div>
+
+          ${pickupActionHtml}
+        </div>
+
+        <!-- 4. DROP-OFF DETAILS CARD (CUSTOMER DOORSTEP) -->
+        <div class="bg-white rounded-3xl p-4 border ${task.step >= 3 ? 'border-leaf ring-2 ring-leaf-light' : 'border-cream-border'} shadow-2xs space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="inline-flex items-center gap-1 bg-leaf-light text-leaf text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md">
+                  <i class="fa-solid fa-house-user"></i> Drop-Off • Customer Doorstep
+                </span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${
+                  isCod ? 'bg-terracotta-light text-terracotta' : 'bg-slate-100 text-slate-700'
+                }">
+                  ${task.paymentMode}
+                </span>
+              </div>
+              <h3 class="font-display text-sm font-extrabold text-charcoal mt-1">${task.customerName}</h3>
+              <p class="text-xs text-slate-600 mt-0.5">${task.customerAddress}</p>
+            </div>
+            <button
+              onclick="showRiderToast('Calling Customer (${task.customerPhone})...')"
+              class="w-9 h-9 rounded-full bg-saffron-light text-saffron-deep hover:bg-saffron flex items-center justify-center shrink-0 transition"
+              title="Call Customer"
+            >
+              <i class="fa-solid fa-phone text-xs"></i>
+            </button>
+          </div>
+
+          ${dropoffActionHtml}
+        </div>
+      `;
+    }
+
+    function markArrivedAtKitchen() {
+      if (!state.liveTask) return;
+      state.liveTask.step = 2;
+      renderLiveTaskScreen();
+      showRiderToast('Arrived at Home Kitchen! Inspect tamper seal & enter Pickup OTP.');
+    }
+
+    function toggleSealCheckbox(checked) {
+      state.sealChecked = checked;
+    }
+
+    function confirmKitchenPickup() {
+      if (!state.liveTask) return;
+      const inputEl = document.getElementById('kitchen-pickup-otp-input');
+      const entered = inputEl ? inputEl.value.trim() : '';
+
+      if (!state.sealChecked) {
+        showRiderToast('Please check "Tamper-Evident Seal & Hot Bag Checked" first.');
+        return;
+      }
+
+      if (entered !== state.liveTask.pickupOtp) {
+        showRiderToast(`Invalid Pickup OTP! Ask chef for 4-digit code (${state.liveTask.pickupOtp}).`);
+        if (inputEl) {
+          inputEl.classList.add('border-terracotta', 'bg-terracotta-light');
+          setTimeout(() => inputEl.classList.remove('border-terracotta', 'bg-terracotta-light'), 1200);
+        }
+        return;
+      }
+
+      state.liveTask.step = 3;
+      renderLiveTaskScreen();
+      showRiderToast(`✅ Pickup OTP ${state.liveTask.pickupOtp} verified! Heading to ${state.liveTask.customerName}.`);
+    }
+
+    function markReachedCustomerGate() {
+      if (!state.liveTask) return;
+      state.liveTask.step = 4;
+      renderLiveTaskScreen();
+      showRiderToast('Customer notified! Ask for 4-digit Doorstep Delivery OTP.');
+    }
+
+    function verifyCustomerDeliveryOtp() {
+      if (!state.liveTask) return;
+      const inputEl = document.getElementById('customer-delivery-otp-input');
+      const entered = inputEl ? inputEl.value.trim() : '';
+
+      if (entered !== state.liveTask.deliveryOtp) {
+        showRiderToast(`Invalid Delivery OTP! Ask customer for 4-digit code (${state.liveTask.deliveryOtp}).`);
+        if (inputEl) {
+          inputEl.classList.add('border-terracotta', 'bg-terracotta-light');
+          setTimeout(() => inputEl.classList.remove('border-terracotta', 'bg-terracotta-light'), 1200);
+        }
+        return;
+      }
+
+      const completedTask = state.liveTask;
+
+      // Credit rider earnings & fleet breakdown
+      state.earnings.totalEarned += completedTask.payout;
+      state.earnings.completedCount += 1;
+      if (completedTask.fleetTag.toLowerCase().includes('porter')) {
+        state.earnings.porterTrips += 1;
+      } else {
+        state.earnings.rapidoTrips += 1;
+      }
+
+      state.earnings.history.unshift({
+        orderId: completedTask.orderId,
+        time: 'Just now',
+        route: `${completedTask.chefName} → ${completedTask.customerName}`,
+        fleet: completedTask.fleetTag,
+        base: completedTask.baseFare,
+        surge: completedTask.lunchSurge,
+        bonus: completedTask.zeroSpillBonus,
+        total: completedTask.payout,
+      });
+
+      state.celebrationBanner = {
+        orderId: completedTask.orderId,
+        payout: completedTask.payout,
+        customerName: completedTask.customerName,
+      };
+
+      // Reset active live task
+      state.liveTask = null;
+      state.sealChecked = false;
+
+      renderLiveTaskScreen();
+      renderEarningsScreen();
+      showRiderToast(`🎉 Delivery Completed! +₹${completedTask.payout} credited to your wallet.`);
+    }
+
+    function dismissCelebrationBanner() {
+      state.celebrationBanner = null;
+      renderLiveTaskScreen();
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. TAB 2: AVAILABLE GIGS (PORTER / RAPIDO DISPATCH QUEUE)
+    // -------------------------------------------------------------------------
+    function renderAvailableGigsScreen() {
+      const count = state.availableGigs.length;
+      document.getElementById('gigs-count-pill').textContent = `${count} ${count === 1 ? 'Gig' : 'Gigs'}`;
+      const navBadge = document.getElementById('nav-gigs-badge');
+      navBadge.textContent = count;
+      navBadge.classList.toggle('hidden', count === 0);
+
+      const listEl = document.getElementById('available-gigs-list');
+
+      if (count === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-3xl p-7 text-center border border-cream-border space-y-2.5">
+            <div class="text-4xl">🛵</div>
+            <h3 class="font-display text-sm font-extrabold text-charcoal">All Nearby Gigs Claimed</h3>
+            <p class="text-xs text-slate-500">Tap "Simulate Gig" in the top bar to test a fresh Porter or Rapido tiffin dispatch.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = state.availableGigs
+        .map((gig) => {
+          const isPorter = gig.fleetTag.toLowerCase().includes('porter');
+          return `
+            <div class="bg-white rounded-3xl p-4 border border-cream-border shadow-2xs space-y-3">
+              <!-- Top Row: Fleet Tag + Prep Status + Payout -->
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-lg ${
+                    isPorter
+                      ? 'bg-sky-100 text-sky-900 border border-sky-300'
+                      : 'bg-saffron-light text-saffron-deep border border-saffron/50'
+                  }">
+                    ${isPorter ? '🚚 Porter Express' : '⚡ Rapido Parcel'}
+                  </span>
+                  <span class="bg-leaf-light text-leaf text-[10px] font-extrabold px-2 py-0.5 rounded-md">
+                    ${gig.prepStatus}
+                  </span>
+                </div>
+
+                <div class="text-right shrink-0">
+                  <span class="font-display text-lg font-extrabold text-leaf leading-none block">₹${gig.payout}</span>
+                  <span class="text-[10px] font-bold text-slate-400">${gig.distanceKm} • ${gig.etaMins}</span>
+                </div>
+              </div>
+
+              <!-- Route Overview: Home Chef Area -> Customer Area -->
+              <div class="bg-cream-warm rounded-2xl p-3 border border-cream-border space-y-2 text-xs">
+                <div class="flex items-start gap-2">
+                  <span class="w-4 h-4 rounded-full bg-saffron text-charcoal font-extrabold text-[9px] flex items-center justify-center mt-0.5 shrink-0">P</span>
+                  <div class="min-w-0">
+                    <p class="font-extrabold text-charcoal truncate">${gig.chefName}</p>
+                    <p class="text-[11px] text-slate-500 truncate">${gig.chefArea}</p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-2">
+                  <span class="w-4 h-4 rounded-full bg-leaf text-white font-extrabold text-[9px] flex items-center justify-center mt-0.5 shrink-0">D</span>
+                  <div class="min-w-0">
+                    <p class="font-extrabold text-charcoal truncate">${gig.customerArea}</p>
+                    <p class="text-[11px] text-slate-500 truncate">${gig.mealSummary}</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Accept Tiffin Pickup Button -->
+              <button
+                onclick="acceptAvailableGig('${gig.id}')"
+                class="w-full bg-saffron hover:bg-saffron-dark active:scale-[0.99] text-charcoal font-display font-extrabold text-xs py-3 rounded-2xl shadow-xs transition flex items-center justify-center gap-2"
+              >
+                <i class="fa-solid fa-check-circle"></i> Accept Tiffin Pickup (₹${gig.payout})
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function acceptAvailableGig(gigId) {
+      if (!state.onDuty) {
+        showRiderToast('Switch ON DUTY first before accepting a tiffin gig!');
+        return;
+      }
+
+      if (state.liveTask) {
+        showRiderToast(`Finish active order #${state.liveTask.orderId} before accepting another gig!`);
+        switchRiderTab('live');
+        return;
+      }
+
+      const gig = state.availableGigs.find((g) => g.id === gigId);
+      if (!gig) return;
+
+      state.availableGigs = state.availableGigs.filter((g) => g.id !== gigId);
+      state.celebrationBanner = null;
+      state.sealChecked = false;
+
+      state.liveTask = {
+        orderId: gig.orderId,
+        step: 1,
+        fleetTag: gig.fleetTag,
+        distanceKm: gig.distanceKm,
+        etaMins: gig.etaMins,
+        payout: gig.payout,
+        baseFare: gig.baseFare,
+        lunchSurge: gig.lunchSurge,
+        zeroSpillBonus: gig.zeroSpillBonus,
+        chefName: gig.chefName,
+        chefAddress: gig.chefAddress,
+        chefPhone: gig.chefPhone,
+        mealSummary: gig.mealSummary,
+        handlingNote: gig.handlingNote,
+        pickupOtp: gig.pickupOtp,
+        customerName: gig.customerName,
+        customerAddress: gig.customerAddress,
+        customerPhone: gig.customerPhone,
+        paymentMode: gig.paymentMode,
+        deliveryOtp: gig.deliveryOtp,
+      };
+
+      renderAvailableGigsScreen();
+      switchRiderTab('live');
+      showRiderToast(`Accepted #${gig.orderId}! Head to ${gig.chefName}.`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. TAB 3: EARNINGS & FLEET
+    // -------------------------------------------------------------------------
+    function renderEarningsScreen() {
+      const e = state.earnings;
+      const container = document.getElementById('earnings-fleet-scroll');
+
+      container.innerHTML = `
+        <!-- Today's Summary Card -->
+        <div class="bg-charcoal text-white rounded-3xl p-5 shadow-md space-y-4">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-saffron block">Today's Fleet Earnings</span>
+              <span class="font-display text-3xl font-extrabold text-white mt-0.5 block">₹${e.totalEarned.toLocaleString('en-IN')}</span>
+              <span class="text-[11px] text-emerald-300 font-semibold mt-0.5 block">Instant UPI settlement at 10:00 PM</span>
+            </div>
+            <span class="bg-leaf text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full">
+              ${e.onTimeRate}% On-Time
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+            <div class="bg-white/10 rounded-2xl p-2.5">
+              <span class="font-display text-base font-extrabold text-saffron block">${e.completedCount}</span>
+              <span class="text-[10px] text-slate-300">Tiffins Done</span>
+            </div>
+            <div class="bg-white/10 rounded-2xl p-2.5">
+              <span class="font-display text-base font-extrabold text-white block">${e.rapidoTrips}</span>
+              <span class="text-[10px] text-slate-300">Rapido Trips</span>
+            </div>
+            <div class="bg-white/10 rounded-2xl p-2.5">
+              <span class="font-display text-base font-extrabold text-sky-300 block">${e.porterTrips}</span>
+              <span class="text-[10px] text-slate-300">Porter Trips</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Completed Deliveries Log -->
+        <div class="bg-white rounded-3xl p-4 border border-cream-border shadow-2xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-sm font-extrabold text-charcoal">Recent Completed Deliveries</h3>
+            <span class="text-[10px] font-bold text-leaf bg-leaf-light px-2 py-0.5 rounded">100% OTP Verified</span>
+          </div>
+
+          <div class="space-y-3">
+            ${e.history
+              .map(
+                (trip) => `
+              <div class="p-3 rounded-2xl bg-cream-warm border border-cream-border space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-display text-xs font-extrabold text-charcoal">#${trip.orderId}</span>
+                      <span class="text-[10px] font-bold text-slate-400">• ${trip.time}</span>
+                      <span class="bg-leaf-light text-leaf text-[9px] font-extrabold px-1.5 py-0.5 rounded">OTP ✓</span>
+                    </div>
+                    <p class="text-[11px] font-semibold text-slate-600 truncate mt-0.5">${trip.route}</p>
+                  </div>
+                  <span class="font-display text-sm font-extrabold text-leaf shrink-0">+₹${trip.total}</span>
+                </div>
+
+                <!-- Per-Trip Payout Breakdown -->
+                <div class="flex flex-wrap gap-1.5 text-[10px] font-bold text-slate-600 pt-1 border-t border-dashed border-cream-border">
+                  <span class="bg-white px-2 py-0.5 rounded border border-cream-border">Base: ₹${trip.base}</span>
+                  <span class="bg-saffron-light text-saffron-deep px-2 py-0.5 rounded">Lunch Surge: +₹${trip.surge}</span>
+                  <span class="bg-leaf-light text-leaf px-2 py-0.5 rounded">Zero-Spill Bonus: +₹${trip.bonus}</span>
+                </div>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+
+        <!-- Rider Guidelines & Hot-Bag Compliance Card -->
+        <div class="bg-white rounded-3xl p-4 border border-cream-border shadow-2xs space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-saffron-light text-saffron-deep flex items-center justify-center text-sm">
+              <i class="fa-solid fa-clipboard-check"></i>
+            </span>
+            <div>
+              <h3 class="font-display text-sm font-extrabold text-charcoal">Home-Tiffin Handling &amp; Building Rules</h3>
+              <p class="text-[10px] text-slate-500">Earn ₹8 Zero-Spill Bonus on every tiffin</p>
+            </div>
+          </div>
+
+          <ul class="space-y-2 text-xs text-slate-600 pt-1">
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-check text-leaf mt-0.5 text-[11px]"></i>
+              <span><strong>Upright Hot-Bag Carrier:</strong> Keep homemade dal &amp; curry containers flat on the base divider—never tilt.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-check text-leaf mt-0.5 text-[11px]"></i>
+              <span><strong>Polite Residential Entry:</strong> Register at Delhi society RWA gate politely &amp; use service lift where applicable.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-check text-leaf mt-0.5 text-[11px]"></i>
+              <span><strong>Contactless &amp; OTP Protocol:</strong> Collect 4-digit OTP before handover; do not ring bell if marked "Leave at Door" after OTP call.</span>
+            </li>
+          </ul>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. MAPS MODAL & TOAST HELPER
+    // -------------------------------------------------------------------------
+    function openMapsModal() {
+      if (!state.liveTask) return;
+      document.getElementById('maps-modal-route').textContent = `Distance: ${state.liveTask.distanceKm} • ETA: ${state.liveTask.etaMins}`;
+      document.getElementById('maps-modal-pickup').textContent = `${state.liveTask.chefName}, ${state.liveTask.chefAddress}`;
+      document.getElementById('maps-modal-drop').textContent = `${state.liveTask.customerName}, ${state.liveTask.customerAddress}`;
+      document.getElementById('maps-modal').classList.remove('hidden');
+    }
+
+    function closeMapsModal() {
+      document.getElementById('maps-modal').classList.add('hidden');
+    }
+
+    function launchExternalMapToast() {
+      closeMapsModal();
+      showRiderToast('Opening Google Maps turn-by-turn route in Delhi...');
+    }
+
+    let toastTimer = null;
+    function showRiderToast(msg) {
+      const box = document.getElementById('rider-toast');
+      const text = document.getElementById('rider-toast-text');
+      text.textContent = msg;
+      box.classList.remove('opacity-0');
+      box.classList.add('opacity-100');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100');
+        box.classList.add('opacity-0');
+      }, 2600);
+    }
+  </script>
+</body>
+</html>
